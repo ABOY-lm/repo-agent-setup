@@ -7,7 +7,7 @@ export function generateClaudeAdapter(ctx: AdapterContext): Artifact[] {
     ...ctx.skills.map((id) => ({
       path: `.claude/skills/${id}`,
       kind: 'symlink' as const,
-      content: `../../../.agents/skills/${id}`,
+      content: `../../.agents/skills/${id}`,
     })),
     {
       path: 'CLAUDE.md',

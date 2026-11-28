@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readlinkSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { writeAtomic } from '../core/fs-ops.ts';
 import { dirname, isAbsolute, join } from 'node:path';
 import type { Diagnostic } from '../types.ts';
 import { parseManifest } from './checks.ts';
@@ -18,7 +19,8 @@ export async function fix(root: string, diagnostics: Diagnostic[]): Promise<stri
       if (!link) continue;
       const abs = join(root, link.path);
       try {
-        if (existsSync(abs) || isLink(abs)) unlinkSync(abs);
+        if (isLink(abs)) rmSync(abs, { force: true });
+        else if (existsSync(abs)) unlinkSync(abs);
       } catch { /* not present */ }
       mkdirSync(dirname(abs), { recursive: true });
       symlinkSync(link.target, abs);
@@ -29,5 +31,5 @@ export async function fix(root: string, diagnostics: Diagnostic[]): Promise<stri
 }
 
 function isLink(abs: string): boolean {
-  try { return readlinkSync(abs).length > 0; } catch { return false; }
+  try { return lstatSync(abs).isSymbolicLink(); } catch { return false; }
 }

@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readFileSync, readdirSync, rmSync, unlinkSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, rmSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { sha256 } from '../core/hash.ts';
 import { readBlock, removeBlock } from '../core/markdown-blocks.ts';
@@ -32,7 +32,7 @@ export async function runRemove(root: string, options: RemoveOptions = {}): Prom
     assertManagedPath(root, link.path);
     const abs = join(root, link.path);
     let actual: string | null = null;
-    try { if (lstatSync(abs).isSymbolicLink()) actual = readFileSync(abs, 'utf8'); } catch { /* not a link */ }
+    try { if (lstatSync(abs).isSymbolicLink()) actual = readlinkSync(abs); } catch { /* not a link */ }
     if (actual === link.target) {
       if (!options.dryRun) unlinkSync(abs);
       result.removed.push(link.path);
@@ -84,9 +84,12 @@ export async function runRemove(root: string, options: RemoveOptions = {}): Prom
       }
     }
   }
-  if (options.purgeProfile && manifest.files.some((file) => file.path === '.agent-setup/project-profile.yaml')) {
+  if (options.purgeProfile) {
     const profile = join(root, '.agent-setup/project-profile.yaml');
-    if (existsSync(profile) && !options.dryRun) { unlinkSync(profile); result.removed.push('.agent-setup/project-profile.yaml'); }
+    if (existsSync(profile)) {
+      if (!options.dryRun) unlinkSync(profile);
+      result.removed.push('.agent-setup/project-profile.yaml');
+    }
   }
 
   const manifestPath = join(root, '.agent-setup-manifest.json');

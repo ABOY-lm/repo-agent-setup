@@ -1,4 +1,4 @@
-import type { Artifact, ClientId, ProjectProfile } from '../../types.ts';
+import type { Artifact, ClientId, McpEntry, ProjectProfile } from '../../types.ts';
 import { generateReviewer } from '../reviewer.ts';
 import { generateCommands } from '../commands.ts';
 import { generateMcp } from '../mcp.ts';
@@ -7,11 +7,12 @@ export interface AdapterContext {
   profile: ProjectProfile;
   skills: string[];
   clients: string[];
+  mcp?: McpEntry[];
 }
 
 export function generateAdapter(client: ClientId, context: AdapterContext): Artifact[] {
   if (client === 'opencode') {
-    const config = generateMcp(context.profile, []);
+    const config = generateMcp(context.profile, context.mcp ?? []);
     const commands = generateCommands(['plan-feature', 'verify-change', 'review-change', 'update-agent-setup'], context.profile);
     const reviewer = generateReviewer('opencode', context.profile);
     return [config, ...(reviewer ? [reviewer] : []), ...commands];
@@ -20,7 +21,7 @@ export function generateAdapter(client: ClientId, context: AdapterContext): Arti
     const links: Artifact[] = context.skills.map((id) => ({
       path: `.claude/skills/${id}`,
       kind: 'symlink' as const,
-      content: '../../../.agents/skills/' + id,
+      content: '../../.agents/skills/' + id,
     }));
     const claudeMd: Artifact = {
       path: 'CLAUDE.md',

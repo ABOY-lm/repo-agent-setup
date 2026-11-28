@@ -40,6 +40,7 @@ export async function planArtifacts(profile: ProjectProfile, analysis: AnalysisR
       profile,
       skills: selections.map((selection) => selection.id),
       clients,
+      mcp: options.mcp ?? [],
     }));
   }
 

@@ -59,7 +59,7 @@ export async function runUpdate(root: string, options: UpdateOptions = {}): Prom
     const abs = join(root, file.path);
     if (!existsSync(abs)) continue;
     const current = `sha256:${sha256(readFileSync(abs, 'utf8'))}`;
-    if (options.prune && (current === file.hash || options.force)) writes.push({ kind: 'remove', path: file.path });
+    if (options.prune && current === file.hash) writes.push({ kind: 'remove', path: file.path });
   }
 
   await applyPlan(root, writes, { dryRun: options.dryRun });

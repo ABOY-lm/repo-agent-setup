@@ -254,6 +254,14 @@ async function runToolCommand(command: string, args: string[], io: IO): Promise<
     return 0;
   }
 
+  const manifest = await readManifest(root);
+  const force = flags.force === true;
+  const confirmToken = typeof flags['confirm-token'] === 'string' ? flags['confirm-token'] : '';
+  if (force && confirmToken !== (manifest?.profile ?? '')) {
+    io.err('--force requires --confirm-token matching the manifest profile');
+    return 3;
+  }
+
   if (command === 'install') {
     try {
       const result = await runInstall(root, {
@@ -263,7 +271,7 @@ async function runToolCommand(command: string, args: string[], io: IO): Promise<
         dryRun: flags['dry-run'] === true,
         mcp: flags['no-mcp'] !== true,
         adopt: flags.adopt === true,
-        force: flags.force === true,
+        force,
       });
       io.out(`status=${result.status} changed=${result.changed.length} conflicts=${result.conflicts.length}`);
       for (const entry of result.conflicts) io.out(`  conflict: ${entry.path}`);
@@ -285,7 +293,7 @@ async function runToolCommand(command: string, args: string[], io: IO): Promise<
   }
 
   if (command === 'update') {
-    const result = await runUpdate(root, { dryRun: flags['dry-run'] === true, prune: flags.prune === true, force: flags.force === true });
+    const result = await runUpdate(root, { dryRun: flags['dry-run'] === true, prune: flags.prune === true, force });
     io.out(`status=${result.status} changed=${result.changed.length} conflicts=${result.conflicts.length} retired=${result.retired.length}`);
     return result.status === 'ok' ? 0 : 3;
   }
