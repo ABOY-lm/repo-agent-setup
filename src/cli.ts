@@ -5,7 +5,15 @@ import { applicableQuestions, loadCatalog } from './discovery/catalog.ts';
 import { buildBrief } from './discovery/brief.ts';
 import { runFallbackInterview } from './discovery/fallback.ts';
 import { loadDiscovery, recordAnswer, runDiscover } from './discovery/state.ts';
+import { diagnose, fix, formatDiagnostics } from './doctor/index.ts';
+import { checkEvals, recordResults, writeRunBrief } from './evals/index.ts';
+import { planArtifacts } from './generate/index.ts';
+import { runInstall } from './install/index.ts';
+import { readManifest } from './manifest/read-write.ts';
+import { runRemove } from './remove/index.ts';
+import { runUpdate } from './update/index.ts';
 import { VERSION } from './version.ts';
+import type { ClientId, ProfileId } from './types.ts';
 
 export const COMMANDS = [
   'discover',
@@ -132,6 +140,80 @@ async function runAnswerCommand(args: string[], io: IO): Promise<number> {
   return 0;
 }
 
+async function runCommand(command: string, args: string[], io: IO): Promise<number> {
+  const { target, flags } = parseArgs(args);
+  const root = resolve(process.cwd(), target);
+  if (!existsSync(root)) { io.err(`not found: ${target}`); return 4; }
+  const profile = typeof flags.profile === 'string' ? flags.profile as ProfileId : 'custom';
+  const client = typeof flags.client === 'string' ? flags.client as ClientId : 'opencode';
+
+  if (command === 'plan') {
+    const analysis = await analyze(root);
+    const artifacts = await planArtifacts(profileFromYaml(root, profile, analysis, client), analysis, { clients: [client] });
+    io.out(`profile=${profile} client=${client} files=${artifacts.length}`);
+    for (const artifact of artifacts) io.out(`  ${artifact.path}`);
+    return 0;
+  }
+  if (command === 'install') {
+    try {
+      const result = await runInstall(root, {
+        profile, client, yes: flags.yes === true, dryRun: flags.dryRun === true,
+        mcp: flags.mcp !== false, adopt: flags.adopt === true, force: flags.force === true,
+      });
+      io.out(`status=${result.status} changed=${result.changed.length} conflicts=${result.conflicts.length}`);
+      for (const conflict of result.conflicts) io.out(`  conflict: ${conflict.path}`);
+      return result.status === 'ok' ? 0 : 3;
+    } catch (error) {
+      const coded = error as Error & { code?: number };
+      io.err(coded.message);
+      return coded.code ?? 1;
+    }
+  }
+  if (command === 'doctor') {
+    const diagnostics = await diagnose(root, { json: flags.json === true });
+    if (flags.fix === true) for (const action of await fix(root, diagnostics)) io.out(action);
+    io.out(formatDiagnostics(diagnostics, { json: flags.json === true }));
+    return diagnostics.some((diagnostic) => diagnostic.severity === 'error') ? 3 : 0;
+  }
+  if (command === 'update') {
+    const result = await runUpdate(root, { dryRun: flags.dryRun === true, prune: flags.prune === true, force: flags.force === true });
+    io.out(`status=${result.status} changed=${result.changed.length} proposals=${result.proposals.length} retired=${result.retired.length}`);
+    return result.status === 'ok' ? 0 : 3;
+  }
+  if (command === 'remove') {
+    const result = await runRemove(root, {
+      dryRun: flags.dryRun === true, yes: flags.yes === true,
+      purgeAnalysis: flags.purgeAnalysis === true, purgeProfile: flags.purgeProfile === true,
+      force: flags.force === true,
+    });
+    io.out(`removed=${result.removed.length} kept=${result.kept.length} warnings=${result.warnings.length}`);
+    for (const warning of result.warnings) io.out(`  ${warning}`);
+    return 0;
+  }
+  if (command === 'eval') {
+    if (typeof flags.record === 'string') {
+      const result = await recordResults(root, resolve(process.cwd(), flags.record));
+      io.out(`accepted=${result.accepted.length} rejected=${result.rejected.length}`);
+      return result.rejected.length > 0 ? 3 : 0;
+    }
+    io.out(writeRunBrief(root));
+    const diagnostics = await checkEvals(root);
+    io.out(formatDiagnostics(diagnostics, { json: flags.json === true }));
+    return diagnostics.some((diagnostic) => diagnostic.severity === 'error') ? 3 : 0;
+  }
+  return 1;
+}
+
+function profileFromYaml(root: string, _fallback: ProfileId, _analysis: ReturnType<typeof analyze> extends Promise<infer T> ? T : never, client: ClientId) {
+  const { profileFromAnalysis } = requireInstall();
+  return profileFromAnalysis(_analysis, { profile: _fallback, client });
+}
+
+import { profileFromAnalysis as requireProfile } from './install/index.ts';
+function requireInstall(): { profileFromAnalysis: typeof requireProfile } {
+  return { profileFromAnalysis: requireProfile };
+}
+
 export async function main(argv: string[], io: IO = stdio()): Promise<number> {
   const [command] = argv;
 
@@ -151,6 +233,86 @@ export async function main(argv: string[], io: IO = stdio()): Promise<number> {
   if (command === 'analyze') return runAnalyze(argv.slice(1), io);
   if (command === 'discover') return runDiscoverCommand(argv.slice(1), io);
   if (command === 'answer') return runAnswerCommand(argv.slice(1), io);
+  return runToolCommand(command, argv.slice(1), io);
+}
+
+async function runToolCommand(command: string, args: string[], io: IO): Promise<number> {
+  const { target, flags } = parseArgs(args);
+  const root = resolve(process.cwd(), target);
+  if (!existsSync(root)) { io.err(`not found: ${target}`); return 4; }
+
+  if (command === 'plan') {
+    const analysis = await analyze(root);
+    const manifest = await readManifest(root);
+    const profile = manifest?.profile ?? 'custom';
+    const artifacts = await planArtifacts(
+      { profile, clients: { primary: manifest?.clients.primary ?? 'opencode', optional: [] } },
+      analysis,
+    );
+    io.out(`profile=${profile} artifacts=${artifacts.length}`);
+    for (const artifact of artifacts) io.out(`  ${artifact.path}`);
+    return 0;
+  }
+
+  if (command === 'install') {
+    try {
+      const result = await runInstall(root, {
+        profile: (flags.profile as ProfileId) ?? 'web',
+        client: (flags.client as ClientId) ?? 'opencode',
+        yes: flags.yes === true,
+        dryRun: flags['dry-run'] === true,
+        mcp: flags['no-mcp'] !== true,
+        adopt: flags.adopt === true,
+        force: flags.force === true,
+      });
+      io.out(`status=${result.status} changed=${result.changed.length} conflicts=${result.conflicts.length}`);
+      for (const entry of result.conflicts) io.out(`  conflict: ${entry.path}`);
+      return result.status === 'ok' ? 0 : 3;
+    } catch (error) {
+      io.err((error as Error).message);
+      return (error as { code?: number }).code ?? 1;
+    }
+  }
+
+  if (command === 'doctor') {
+    const diagnostics = await diagnose(root, { json: flags.json === true });
+    io.out(formatDiagnostics(diagnostics, { json: flags.json === true }));
+    if (flags.fix === true) {
+      const actions = await fix(root, diagnostics);
+      for (const action of actions) io.out(`fixed: ${action}`);
+    }
+    return diagnostics.some((entry) => entry.severity === 'error') ? 3 : 0;
+  }
+
+  if (command === 'update') {
+    const result = await runUpdate(root, { dryRun: flags['dry-run'] === true, prune: flags.prune === true, force: flags.force === true });
+    io.out(`status=${result.status} changed=${result.changed.length} conflicts=${result.conflicts.length} retired=${result.retired.length}`);
+    return result.status === 'ok' ? 0 : 3;
+  }
+
+  if (command === 'remove') {
+    const result = await runRemove(root, {
+      dryRun: flags['dry-run'] === true,
+      yes: flags.yes === true,
+      purgeAnalysis: flags['purge-analysis'] === true,
+      purgeProfile: flags['purge-profile'] === true,
+    });
+    io.out(`removed=${result.removed.length} kept=${result.kept.length} warnings=${result.warnings.length}`);
+    return 0;
+  }
+
+  if (command === 'eval') {
+    if (typeof flags.record === 'string') {
+      const result = await recordResults(root, resolve(process.cwd(), flags.record));
+      io.out(`accepted=${result.accepted.length} rejected=${result.rejected.length}`);
+      return result.rejected.length > 0 ? 3 : 0;
+    }
+    const brief = writeRunBrief(root);
+    const diagnostics = await checkEvals(root);
+    io.out(`brief=${brief} issues=${diagnostics.length}`);
+    for (const diagnostic of diagnostics) io.out(`${diagnostic.severity}: ${diagnostic.id} — ${diagnostic.message}`);
+    return diagnostics.some((entry) => entry.severity === 'error') ? 3 : 0;
+  }
 
   io.err(`${command}: not implemented yet`);
   return 1;
