@@ -56,6 +56,12 @@ export async function readyFixture(name: FixtureName): Promise<{
     ],
   };
   profile.development = { ...profile.development, commands: { ...analysis.commands } };
+  if (analysis.contracts.length) {
+    profile.architecture = {
+      ...profile.architecture,
+      contracts: analysis.contracts.map((c) => ({ name: c.name, path: c.path, kind: c.kind })),
+    };
+  }
   const specs = await loadProfiles();
   return { root, profile, analysis, specs };
 }

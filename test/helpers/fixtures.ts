@@ -50,6 +50,7 @@ export function createFixture(name: FixtureName, root: string): void {
     put(root, 'next.config.mjs', 'export default {};\n');
     put(root, 'tailwind.config.ts', 'export default {};\n');
     put(root, 'app/page.tsx', 'export default function Page() { return null; }\n');
+    put(root, 'app/api/route.ts', 'export async function GET() { return new Response("ok"); }\n');
     put(root, 'apps/web/src/page.tsx', 'export default function Page() { return null; }\n');
     put(root, '.github/workflows/ci.yml', 'jobs:\n  test:\n    steps:\n      - run: pnpm test\n');
   }
