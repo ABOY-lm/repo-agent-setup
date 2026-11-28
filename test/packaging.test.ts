@@ -14,7 +14,9 @@ function pack(): { files: string[]; manifest: Record<string, unknown> } {
   }
   const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  const parsed = JSON.parse(result.stdout) as Array<{ files: Array<{ path: string }> }>;
+  const jsonStart = result.stdout.indexOf('[\n');
+  assert.ok(jsonStart >= 0, `no JSON in pack output: ${result.stdout.slice(0, 120)}`);
+  const parsed = JSON.parse(result.stdout.slice(jsonStart)) as Array<{ files: Array<{ path: string }> }>;
   const files = (parsed[0]?.files ?? []).map((file) => file.path);
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, unknown>;
   return { files, manifest: pkg };
