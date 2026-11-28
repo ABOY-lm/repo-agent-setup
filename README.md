@@ -2,10 +2,12 @@
 
 Install a maintainable, project-specific AI agent setup into any software repository.
 
-The tool analyzes a target repository, runs a guided discovery interview, and generates
-a concise `AGENTS.md`, on-demand skills, a read-only reviewer, commands, documentation,
-a standalone validator and a manifest. It never changes application code, reads secrets,
-calls the network, commits, or deploys.
+Following the Homarr pattern, the tool analyzes a target repository, runs a guided
+discovery interview, and generates a concise `AGENTS.md`, on-demand skills with
+`references/`, a read-only reviewer, commands, documentation, a standalone validator
+and a manifest. Analysis happens before generation, and facts, assumptions and decisions
+stay separate. Only agent artifacts are written: no application code, no secrets, no
+network, no commits, no deploys.
 
 ## Five-minute path
 
@@ -53,43 +55,36 @@ proposes one; you confirm or override it. See `docs/profiles.md`.
 
 Writes are confined to an allowlist, hand edits are preserved with conflict proposals,
 skills and MCP servers are keyless by construction, and secrets are never printed.
-See `docs/troubleshooting.md` for doctor IDs and repairs.
+No credentials are written, no subprocess runs (except read-only `git rev-parse HEAD`),
+and no git mutations occur. See `docs/troubleshooting.md` for doctor IDs and repairs.
 
-## Kurzbeschreibung
+## Prompts for agents
 
-`repo-agent-setup` baut eine wartbare, projektspezifische Agenten-Konfiguration nach dem
-Homarr-Muster: kurze Regeln in `AGENTS.md`, bei Bedarf ladbare Skills mit `references/`,
-ein read-only Reviewer, Commands, Doku, Validator und Manifest. Analysiert wird vor dem
-Generieren; Fakten, Annahmen und Entscheidungen bleiben getrennt. Es werden nur
-Agenten-Artefakte geschrieben — keine Anwendungsdateien, keine Secrets, kein Netzwerk,
-keine Git-Änderungen.
-
-## Prompts für Agenten
-
-### Bestehendes Projekt
+### Existing project
 
 ```text
-Installiere in diesem bestehenden Repository eine projektspezifische Agenten-Konfiguration
-mit repo-agent-setup. Analysiere zuerst den Ist-Zustand (`repo-agent-setup analyze .`
-bzw. `discover .`) und zeige mir den vorgeschlagenen Profil und die Belege. Führe dann die
-Discovery-Interview-Fragen eine nach der anderen mit mir durch und begründe jeweils, warum
-sie gestellt wird. Nachdem ich die Fragen beantwortet habe, generiere die Artefakte mit
-`repo-agent-setup install .` und validiere mit `repo-agent-setup doctor .`. Überschreibe
-keine fremden Dateien, lies keine Secret-Werte, ändere keine Anwendungsdateien und mache
-keine Commits. Zeige mir am Ende, was geschrieben wurde und welche Conflict-Policies greifen.
+Install a project-specific agent setup into this existing repository using
+repo-agent-setup. First inspect the current state (`repo-agent-setup analyze .`
+or `discover .`) and show me the proposed profile together with its evidence. Then
+walk through the discovery interview one question at a time, explaining briefly why
+each question is asked. After I answer, generate the artifacts with
+`repo-agent-setup install .` and validate them with `repo-agent-setup doctor .`.
+Do not overwrite foreign files, do not read secret values, do not change application
+code, and do not create any commits. At the end, report what was written and which
+conflict policies apply.
 ```
 
-### Neues Projekt
+### New project
 
 ```text
-Richte für dieses neue Repository eine projektspezifische Agenten-Konfiguration mit
-repo-agent-setup ein. Da noch wenig Code vorhanden ist, starte mit dem Profil `minimal`
-und dem Primary Client `opencode`. Nutze `repo-agent-setup discover .`, beantworte die
-Catalog-Fragen mit `answer` (eine Frage pro Schritt, jeweils mit Kurzbegründung), und
-erzeuge dann `AGENTS.md`, die Skills, die Docs, den Validator und das Manifest via
-`repo-agent-setup install .`. Prüfe das Ergebnis mit `repo-agent-setup doctor .` und
-berichte kurz, welche Regeln und Skills jetzt gelten und wie ich sie bei Änderungen
-am Projekt aktualisiere (`repo-agent-setup update . --dry-run`).
+Set up a project-specific agent configuration for this new repository using
+repo-agent-setup. Since there is little code yet, start with the `minimal` profile
+and `opencode` as the primary client. Run `repo-agent-setup discover .`, answer the
+catalog questions with `answer` (one question at a time, each with a short rationale),
+then generate `AGENTS.md`, the skills, the docs, the validator and the manifest via
+`repo-agent-setup install .`. Check the result with `repo-agent-setup doctor .` and
+briefly report which rules and skills now apply, and how to update them as the project
+changes (`repo-agent-setup update . --dry-run`).
 ```
 
 ## Development
