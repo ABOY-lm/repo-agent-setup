@@ -3,14 +3,26 @@ import { basename, join } from 'node:path';
 import type { AnalysisResult, Evidence, Fact } from '../types.ts';
 export { writeAnalysisReport } from './report.ts';
 
+import { analyzeAgents } from './agents.ts';
 import { analyzeCommands } from './commands.ts';
+import { analyzeContracts } from './contracts.ts';
+import { findContradictions } from './contradictions.ts';
 import { analyzeLayout } from './layout.ts';
+import { deriveRisks } from './risks.ts';
+import { analyzeSecurity } from './security.ts';
 import { isPublished, analyzeStack } from './stack.ts';
 
 export async function analyze(root: string): Promise<AnalysisResult> {
   const stack = await analyzeStack(root);
   const layout = await analyzeLayout(root, stack);
   const { commands, evidence } = await analyzeCommands(root, stack);
+  const contracts = await analyzeContracts(root);
+  const security = await analyzeSecurity(root);
+  const existing = await analyzeAgents(root);
+  const contradictions = await findContradictions(root, stack, commands);
+  const hasMigrations = ['migrations', 'prisma', 'drizzle', 'alembic'].some((dir) => existsSync(join(root, dir)));
+  const hasDatabase = hasMigrations || existsSync(join(root, 'pyproject.toml')) || existsSync(join(root, 'prisma'));
+  const risks = deriveRisks(security, hasMigrations, hasDatabase);
   const facts: Fact[] = [];
   let counter = 0;
 
@@ -34,6 +46,10 @@ export async function analyze(root: string): Promise<AnalysisResult> {
   addFact('layout.directories', `Top-level directories: ${layout.directories.map((d) => d.path).join(', ') || 'none'}`, [], layout.directories);
   if (layout.workspaces?.length) addFact('layout.workspaces', `Workspaces: ${layout.workspaces.map((w) => w.path).join(', ')}`, [{ path: 'pnpm-workspace.yaml' }], layout.workspaces);
   for (const boundary of layout.platformBoundaries) addFact('layout.platformBoundary', `Platform boundary at ${boundary.path}`, [{ path: boundary.path }], boundary.kind);
+  for (const contract of contracts) addFact('architecture.contracts', `${contract.kind} contract at ${contract.path}`, [{ path: contract.path }], contract);
+  if (security.auth.mechanism) addFact('security.auth.mechanism', `Auth: ${security.auth.mechanism} via ${security.auth.provider ?? 'unknown'}`, [], security.auth.mechanism);
+  for (const contradiction of contradictions) addFact('contradiction', contradiction.statement, contradiction.evidence, contradiction.id);
+  for (const risk of risks) addFact('risk', risk.statement, risk.evidence, risk.id);
 
   const published = isPublished(stack, root);
   const hasMobileNative = layout.platformBoundaries.some((b) => b.kind === 'native-module');
@@ -45,11 +61,11 @@ export async function analyze(root: string): Promise<AnalysisResult> {
     stack,
     layout,
     commands,
-    contracts: [],
-    security: { auth: { mechanism: null, provider: null }, roles: [], riskyMutations: [], sensitiveEnvKeys: [] },
-    existing: { agentsMd: false, claudeMd: false, skills: [], commands: [], agents: [], mcp: [], superpowers: false },
-    contradictions: [],
-    risks: [],
+    contracts,
+    security,
+    existing,
+    contradictions,
+    risks,
     facts,
     ignored: layout.ignored,
     generatedFiles: layout.generated,
