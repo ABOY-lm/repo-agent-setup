@@ -1,0 +1,23 @@
+id: backend
+title: Backend service
+detection:
+  - { key: hasServer, value: true, weight: 8 }
+  - { key: frameworks, value: fastapi, weight: 12 }
+  - { key: frameworks, value: django, weight: 12 }
+  - { key: frameworks, value: express, weight: 10 }
+  - { key: frameworks, value: nest, weight: 10 }
+requiredSkills: []
+optionalSkills:
+  - { id: api-contracts, when: "exists architecture.contracts" }
+  - { id: auth-and-permissions, when: "exists security.auth.mechanism" }
+  - { id: database-migrations, when: "exists architecture.data.migrations" }
+  - { id: security-review, when: "exists security.sensitiveData" }
+  - { id: release, when: "exists development.release" }
+mcpCandidates:
+  - { name: context7, type: remote, url: "https://mcp.context7.com/mcp", reason: "Official framework and ORM documentation" }
+commands: [plan-feature, verify-change, review-change, update-agent-setup]
+evals: [trigger, retrieval, application, pressure]
+risks:
+  - "Destructive or non-idempotent endpoints need explicit retry rules"
+  - "Migration order and ownership are easily confused"
+requiredQuestions: [C-01, P-01, P-02, P-03, X-01, X-09, X-10, A-01, A-02, A-04, A-05, S-01, S-02, S-03, S-04, S-05, S-06, V-01, V-02, V-04, V-05, G-01, G-04, G-07]

@@ -1,0 +1,24 @@
+id: web
+title: Web application
+detection:
+  - { key: frameworks, value: next, weight: 12 }
+  - { key: frameworks, value: nuxt, weight: 12 }
+  - { key: frameworks, value: svelte, weight: 12 }
+  - { key: frameworks, value: remix, weight: 12 }
+  - { key: frameworks, value: react, weight: 6 }
+  - { key: hasServer, value: true, weight: 4 }
+requiredSkills: []
+optionalSkills:
+  - { id: ui-system, when: "profile == 'web'" }
+  - { id: api-contracts, when: "exists architecture.contracts" }
+  - { id: auth-and-permissions, when: "exists security.auth.mechanism" }
+  - { id: security-review, when: "exists security.sensitiveData" }
+  - { id: docs-sync, when: "exists development.ci.checks" }
+mcpCandidates:
+  - { name: context7, type: remote, url: "https://mcp.context7.com/mcp", reason: "Official framework and SDK documentation" }
+commands: [plan-feature, verify-change, review-change, update-agent-setup]
+evals: [trigger, retrieval, application, pressure]
+risks:
+  - "Browser-only behavior needs visual evidence"
+  - "Client and server boundaries are easily crossed"
+requiredQuestions: [C-01, P-01, P-02, P-03, P-04, P-05, P-06, P-07, X-01, X-02, X-09, X-10, A-01, A-02, A-03, A-04, S-01, S-02, S-03, V-01, V-02, V-03, V-04, V-05, V-06, G-01, G-03, G-04, G-05, G-07]

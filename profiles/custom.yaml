@@ -1,0 +1,11 @@
+id: custom
+title: Custom setup
+detection: []
+requiredSkills: []
+optionalSkills: []
+mcpCandidates: []
+commands: [verify-change, review-change, update-agent-setup]
+evals: [trigger, application]
+risks:
+  - "No profile detected: every rule must come from a confirmed answer or evidence"
+requiredQuestions: [C-01, P-01, P-02, P-03, P-04, P-05, P-06, P-07, X-01, X-09, X-10, A-01, A-02, S-01, S-03, V-01, V-02, V-05, G-01, G-03, G-07]
