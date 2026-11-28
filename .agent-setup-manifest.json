@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "setupVersion": "0.1.0",
-  "generatedAt": "2026-11-28T12:03:06.602Z",
+  "generatedAt": "2026-11-28T17:16:49.223Z",
   "profile": "library",
   "clients": {
     "primary": "opencode",
@@ -15,7 +15,7 @@
     {
       "path": "AGENTS.md",
       "kind": "managed-block",
-      "hash": "sha256:e99dd05ee1360cbb810bf3ba433c818d85bcfd00b92aeabde91e59393262114e",
+      "hash": "sha256:3d173021a2fb22db0a113d9d106b75b39774d11040367dffd0a255d0be370e27",
       "template": "AGENTS.md",
       "blockId": "repo-agent-setup"
     },
@@ -60,6 +60,78 @@
       "kind": "file",
       "hash": "sha256:126d9b8f31f5eee6a4c0b08847ef943ae843dea3500633205f9f798e7f7395df",
       "template": "docs/agents/evals/verification.yaml"
+    },
+    {
+      "path": ".agents/skills/grill-plan/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:92f7006cfd8d18410ef2aa7c56f41ffcf5b4e8d8bbf1c11807a060f05430c580",
+      "template": ".agents/skills/grill-plan/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/grill-plan/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/grill-plan/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/grill-plan.yaml",
+      "kind": "file",
+      "hash": "sha256:a56c3e481b39e1f7cf458e3271acc965a5f0ec151fea2e7ea5bd079fa295a61f",
+      "template": "docs/agents/evals/grill-plan.yaml"
+    },
+    {
+      "path": ".agents/skills/test-driven-development/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:377fb96b5ceecd975c3a3ea9213879f1b44d118c1689da9451b5d7bcad5a7d5d",
+      "template": ".agents/skills/test-driven-development/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/test-driven-development/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/test-driven-development/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/test-driven-development.yaml",
+      "kind": "file",
+      "hash": "sha256:d21bb7b1721097b36c80a88b95274e5442f307c0aa290d3a1ed325c5403f8f21",
+      "template": "docs/agents/evals/test-driven-development.yaml"
+    },
+    {
+      "path": ".agents/skills/handoff/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:2beaacb8760578ecfb2f371acb70bd4e1aca709db1ec1fde5c68d60c51782cb2",
+      "template": ".agents/skills/handoff/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/handoff/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/handoff/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/handoff.yaml",
+      "kind": "file",
+      "hash": "sha256:11289b8d4bd15fd3eb952cc0bb152d4e47caccdc41c75363b517a8eba7948c3c",
+      "template": "docs/agents/evals/handoff.yaml"
+    },
+    {
+      "path": ".agents/skills/superpowers-flow/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:79d8ff47e03cd17a74ee2a1bc5c68457ab882e0e66673c02a455e32edcac3617",
+      "template": ".agents/skills/superpowers-flow/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/superpowers-flow/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/superpowers-flow/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/superpowers-flow.yaml",
+      "kind": "file",
+      "hash": "sha256:2fdb707b6041764a4c39440b97765aa8726bffb8fc5aa6e4afa6082a54417ab1",
+      "template": "docs/agents/evals/superpowers-flow.yaml"
     },
     {
       "path": ".agents/skills/api-contracts/SKILL.md",
@@ -230,12 +302,6 @@
       "template": "scripts/validate-agent-setup.mjs"
     },
     {
-      "path": "opencode.jsonc",
-      "kind": "file",
-      "hash": "sha256:1b733478a520da9ef1895dff53c36bfb945aadc1179573ab75008e699ef9148a",
-      "template": "opencode.jsonc"
-    },
-    {
       "path": ".opencode/agents/reviewer.md",
       "kind": "file",
       "hash": "sha256:cfee7f454be4fe406d9bb1f6b53eaef2c4a6d6e5305e84b54cd7b6badec265b9",
@@ -248,6 +314,12 @@
       "template": ".opencode/commands/plan-feature.md"
     },
     {
+      "path": ".opencode/commands/grill-plan.md",
+      "kind": "file",
+      "hash": "sha256:4e6706382278bfa60e58d8e117cf45fbaa5c3beb528204e016db8a13dcd4e5c0",
+      "template": ".opencode/commands/grill-plan.md"
+    },
+    {
       "path": ".opencode/commands/verify-change.md",
       "kind": "file",
       "hash": "sha256:f3b7b302424a3c7876a5788a797f4cd949c34c93a752a3299454af3f9ed5482b",
@@ -258,6 +330,12 @@
       "kind": "file",
       "hash": "sha256:dfdacebb39a0af34d7167bf3d06826dbbd6688a82fd0a79c67aa391969ca48cf",
       "template": ".opencode/commands/review-change.md"
+    },
+    {
+      "path": ".opencode/commands/handoff.md",
+      "kind": "file",
+      "hash": "sha256:6d27b0bc036fd66972d046c7f83d7217e77fdc475afb2a578eafca049148524b",
+      "template": ".opencode/commands/handoff.md"
     },
     {
       "path": ".opencode/commands/update-agent-setup.md",
