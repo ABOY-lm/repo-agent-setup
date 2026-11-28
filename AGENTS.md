@@ -47,6 +47,13 @@ Current code and config → this file → the listed skills → `docs/agents/*` 
 
 feature branch, tests first, commit per task, final independent review
 
+## Working rules
+
+1. Surface assumptions before writing code; read the code instead of asking what it already answers.
+2. Make the smallest change that satisfies the request; no orthogonal edits.
+3. Touch only what was asked; leave unrelated files and boundaries alone.
+4. Define success criteria, then loop until they are verified with evidence.
+
 ## Verification
 
 Run `npm test`, read the output, then run `repo-agent-setup doctor .`. Follow the `verification` skill.
@@ -59,6 +66,10 @@ Run `npm test`, read the output, then run `repo-agent-setup doctor .`. Follow th
 
 - `codebase-context` — architecture, package boundaries and pitfalls
 - `verification` — canonical checks, CI parity and evidence rules
+- `grill-plan` — stress-test assumptions before code
+- `test-driven-development` — failing test before implementation
+- `handoff` — carry intent and decisions to a fresh session
+- `superpowers-flow` — local brainstorm → plan → TDD → review
 
 
 <!-- END:repo-agent-setup -->
