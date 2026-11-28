@@ -33,7 +33,7 @@ if [ "$node_major" -lt 22 ] || { [ "$node_major" -eq 22 ] && [ "$node_minor" -lt
   exit 1
 fi
 
-echo "Installing repo-agent-setup ${VERSION} from ${URL}"
+echo "Installing repo-agent-setup ${TAG} from ${URL}"
 npm install -g "${URL}"
 
 repo-agent-setup --version
