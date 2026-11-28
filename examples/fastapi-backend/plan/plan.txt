@@ -1,4 +1,4 @@
-profile=custom artifacts=19
+profile=custom artifacts=33
   AGENTS.md
   .agents/skills/codebase-context/SKILL.md
   .agents/skills/codebase-context/references/architecture.md
@@ -7,6 +7,18 @@ profile=custom artifacts=19
   .agents/skills/verification/SKILL.md
   .agents/skills/verification/references/checklist.md
   docs/agents/evals/verification.yaml
+  .agents/skills/grill-plan/SKILL.md
+  .agents/skills/grill-plan/references/checklist.md
+  docs/agents/evals/grill-plan.yaml
+  .agents/skills/test-driven-development/SKILL.md
+  .agents/skills/test-driven-development/references/checklist.md
+  docs/agents/evals/test-driven-development.yaml
+  .agents/skills/handoff/SKILL.md
+  .agents/skills/handoff/references/checklist.md
+  docs/agents/evals/handoff.yaml
+  .agents/skills/superpowers-flow/SKILL.md
+  .agents/skills/superpowers-flow/references/checklist.md
+  docs/agents/evals/superpowers-flow.yaml
   docs/agents/architecture.md
   docs/agents/verification.md
   docs/agents/setup.md
@@ -14,7 +26,9 @@ profile=custom artifacts=19
   opencode.jsonc
   .opencode/agents/reviewer.md
   .opencode/commands/plan-feature.md
+  .opencode/commands/grill-plan.md
   .opencode/commands/verify-change.md
   .opencode/commands/review-change.md
+  .opencode/commands/handoff.md
   .opencode/commands/update-agent-setup.md
   .gitignore

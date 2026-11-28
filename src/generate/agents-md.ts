@@ -29,6 +29,10 @@ export function varsFor(profile: ProjectProfile, analysis: AnalysisResult): Reco
     skills: [
       '`codebase-context` — architecture, package boundaries and pitfalls',
       '`verification` — canonical checks, CI parity and evidence rules',
+      '`grill-plan` — stress-test assumptions before code',
+      '`test-driven-development` — failing test before implementation',
+      '`handoff` — carry intent and decisions to a fresh session',
+      '`superpowers-flow` — local brainstorm → plan → TDD → review',
       ...(profile.agents?.desiredSkills ?? []).map((skill) => `\`${String(skill)}\` — project-requested skill`),
     ],
     contracts: (profile.architecture?.contracts ?? []).map((c) => `\`${c.path}\` (${c.kind}): ${c.name}`),

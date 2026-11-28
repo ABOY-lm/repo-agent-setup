@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateAdapter } from '../src/generate/adapters/index.ts';
+import { generateAgentsMd } from '../src/generate/agents-md.ts';
+import { generateSkill, selectSkills } from '../src/generate/skills.ts';
+import { profileFor } from './helpers/ready.ts';
+import { readyFixture } from './helpers/ready.ts';
+
+const CORE = ['codebase-context', 'verification', 'grill-plan', 'test-driven-development', 'handoff', 'superpowers-flow'];
+
+test('every project gets the six core quality skills', async () => {
+  for (const name of ['next', 'expo', 'fastapi'] as const) {
+    const { profile, analysis, specs } = await readyFixture(name);
+    const ids = selectSkills(profile, analysis, specs).map((s) => s.id);
+    for (const id of CORE) assert.ok(ids.includes(id), `${name}: missing ${id}`);
+  }
+});
+
+test('core skills carry their specific workflow', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const expectations: Record<string, RegExp> = {
+    'grill-plan': /one question at a time/i,
+    'test-driven-development': /failing test first/i,
+    handoff: /handoff document/i,
+    'superpowers-flow': /reviewer.+agent/i,
+  };
+  for (const [id, expected] of Object.entries(expectations)) {
+    const [skill] = generateSkill(id, profile, analysis, { id, source: 'builtin', reason: 'core' });
+    assert.ok(skill, `${id}: no artifact`);
+    assert.match(skill.content, /^---\nname: [a-z0-9-]+\ndescription: Use when .+\n---\n/);
+    assert.match(skill.content, expected, `${id}: wrong workflow`);
+    assert.ok(skill.content.includes('references/checklist.md'), `${id}: missing checklist`);
+  }
+});
+
+test('AGENTS.md has the Karpathy working rules', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const text = generateAgentsMd(profile, analysis);
+  assert.match(text, /## Working rules/);
+  assert.match(text, /surface assumptions/i);
+  assert.match(text, /smallest change/i);
+  assert.match(text, /only what was asked/i);
+  assert.match(text, /success criteria/i);
+  for (const id of CORE) assert.ok(text.includes(`\`${id}\``), `AGENTS.md missing skill ${id}`);
+});
+
+test('grill-plan and handoff commands are generated', async () => {
+  const artifacts = generateAdapter('opencode', {
+    profile: profileFor('web'), skills: [], clients: ['opencode'],
+  });
+  const paths = artifacts.map((a) => a.path);
+  assert.ok(paths.includes('.opencode/commands/grill-plan.md'));
+  assert.ok(paths.includes('.opencode/commands/handoff.md'));
+  const grill = artifacts.find((a) => a.path === '.opencode/commands/grill-plan.md');
+  assert.match(grill?.content ?? '', /one question at a time/i);
+  assert.match(grill?.content ?? '', /read the codebase/i);
+  const handoff = artifacts.find((a) => a.path === '.opencode/commands/handoff.md');
+  assert.match(handoff?.content ?? '', /handoff/i);
+});
