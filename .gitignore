@@ -1,7 +1,8 @@
 .worktrees/
 .superpowers/
 node_modules/
-dist/
+dist/*
+!dist/bin.js
 .DS_Store
 
 .agent-setup/*
