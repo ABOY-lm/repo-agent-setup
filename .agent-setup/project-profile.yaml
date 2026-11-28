@@ -1,0 +1,185 @@
+schemaVersion: 1
+setupVersion: 0.1.0
+target:
+  name: repo-agent-setup
+  root: .
+  vcs: git
+  commit: null
+profile: library
+clients:
+  primary: opencode
+  optional: []
+product:
+  purpose: Install and maintain a project-specific, Homarr-style AI agent setup in arbitrary software repositories.
+  users:
+    - maintainers of small and medium open-source projects
+    - developers using OpenCode, Claude Code, Codex or Cursor
+  criticalFlows:
+    - analyze a repository and run a guided discovery interview
+    - generate rules, skills, reviewer and docs, then validate them with doctor
+    - update or remove the setup without touching application code or user edits
+  release: npm package repo-agent-setup 0.1.0
+  nonGoals:
+    - running the target's tests, builds or deployments
+    - network, telemetry, cloud storage or accounts
+    - being a chatbot or calling an LLM service from the CLI
+  successCriteria:
+    - the discovery agent asks precise project-specific questions
+    - installation is idempotent, user edits are protected, removal is safe
+    - three example projects complete the full workflow and all tests pass
+  risks:
+    - generic rules that do not reflect the target repository
+    - accidental writes outside the managed allowlist
+platforms:
+  kind: library
+  os:
+    - linux
+    - macos
+    - windows
+  minVersions:
+    node: "22.18"
+  requirements:
+    offline: true
+    realtime: false
+    camera: false
+    push: false
+    hardware: []
+  mandatoryTech:
+    - Node.js >=22.18
+    - TypeScript
+    - yaml
+    - jsonc-parser
+  prohibitedTech:
+    - runtime network calls
+    - credential storage
+    - database
+architecture:
+  areas:
+    - path: src/analysis
+      owner: analysis
+      purpose: evidence-backed repository facts
+      boundary: read-only
+    - path: src/discovery
+      owner: discovery
+      purpose: question catalog, state, confidence
+      boundary: writes only .agent-setup/
+    - path: src/generate
+      owner: generation
+      purpose: AGENTS.md, skills, docs, adapters
+      boundary: pure functions returning Artifacts
+    - path: src/core
+      owner: core
+      purpose: paths, writes, hashing, JSONC, blocks
+      boundary: the only write path
+    - path: test
+      owner: tests
+      purpose: node:test suites and fixtures
+      boundary: never touches the user home
+  layers:
+    - cli → commands → analysis/discovery/generate → core
+  dependencyRules:
+    - generation never imports analysis internals, only AnalysisResult
+    - all writes go through src/core/plan.ts and are checked by src/core/paths.ts
+    - no network and no subprocess except read-only git rev-parse HEAD
+  contracts:
+    - name: CLI
+      path: src/cli.ts
+      kind: library
+    - name: manifest
+      path: .agent-setup-manifest.json
+      kind: json
+  data:
+    database: none
+    migrations: none
+    model: YAML profile + JSON manifest, no database
+  platformCoupling:
+    - node:fs
+    - node:child_process for git rev-parse only
+    - symlink support per platform
+  pureLogic:
+    - src/schema.ts
+    - src/core/hash.ts
+    - src/core/secrets.ts
+    - src/discovery/expr.ts
+security:
+  auth:
+    mechanism: none
+    provider: none
+    sessions: none
+  roles: []
+  sensitiveData:
+    - target .env values
+    - API keys
+    - tokens
+  credentialStorage: never read or store credentials; OAuth is performed by the user's client
+  destructiveActions:
+    - npm publish
+    - git push --force
+    - file deletion outside managed roots
+  idempotency: repeated install removes no file and creates no diff
+  privacy: no telemetry, no network, no update checks
+development:
+  commands:
+    install: npm install
+    dev: node src/bin.ts
+    build: npm run build
+    test: npm test
+    testFocused: node --test test/<file>.test.ts
+    lint: npx tsc --noEmit
+    typecheck: npx tsc --noEmit
+    e2e: node scripts/examples.mjs --check
+  ci:
+    provider: github
+    checks:
+      - npm test
+      - npx tsc --noEmit
+      - npm run build
+      - npm pack
+      - node scripts/validate-agent-setup.mjs
+    matrix:
+      - Node 22
+      - Node 24
+  evidence:
+    - test output
+    - doctor output
+    - generated tree snapshots
+  contribution:
+    workflow: feature branch, tests first, commit per task, final independent review
+    branches: feat/* from main
+    reviews: one fresh reviewer on the whole branch
+    docs: README and docs/* updated with behavior
+  release: npm publish after full green gate; never from an agent without explicit human action
+agents:
+  existing:
+    agentsMd: false
+    claudeMd: false
+    skills: []
+    commands: []
+    mcp: []
+    superpowers: true
+  desiredSkills: []
+  mcp: []
+  reviewer:
+    enabled: true
+    focus:
+      - correctness
+      - security
+      - idempotency
+      - test evidence
+  updateStrategy: regenerate templates with --dry-run first, then doctor
+provenance:
+  profile: D-01
+  product.purpose: F-01
+  product.users: D-02
+  platforms.kind: F-02
+  platforms.minVersions.node: F-03
+  development.commands.test: F-04
+  development.commands.build: F-05
+  security.auth.mechanism: D-03
+  security.destructiveActions: D-04
+  architecture.dependencyRules: D-05
+confidence:
+  overall: 0
+  answered: 0
+  contradictions: 0
+  required: 17
