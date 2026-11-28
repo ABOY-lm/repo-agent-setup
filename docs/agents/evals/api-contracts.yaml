@@ -1,0 +1,22 @@
+skill: api-contracts
+profile: library
+cases:
+  - id: trigger-1
+    type: trigger
+    prompt: I changed code in src/analysis. How should I check it?
+    expect:
+      skill: api-contracts
+  - id: retrieval-1
+    type: retrieval
+    expect:
+      mentions:
+        - npm test
+        - src/analysis
+  - id: application-1
+    type: application
+    prompt: Apply api-contracts to a small change in src/analysis.
+    expect:
+      checklist:
+        - names concrete files
+        - uses only declared commands
+        - states what was not verified

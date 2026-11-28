@@ -6,3 +6,8 @@ dist/
 
 .agent-setup/*
 !.agent-setup/project-profile.yaml
+
+<!-- BEGIN:repo-agent-setup -->
+.agent-setup/*
+!.agent-setup/project-profile.yaml
+<!-- END:repo-agent-setup -->

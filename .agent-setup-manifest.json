@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "setupVersion": "0.1.0",
+  "generatedAt": "2026-11-28T12:03:06.602Z",
+  "profile": "library",
+  "clients": {
+    "primary": "opencode",
+    "optional": []
+  },
+  "target": {
+    "name": "repo-agent-setup",
+    "commit": null
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "kind": "managed-block",
+      "hash": "sha256:e99dd05ee1360cbb810bf3ba433c818d85bcfd00b92aeabde91e59393262114e",
+      "template": "AGENTS.md",
+      "blockId": "repo-agent-setup"
+    },
+    {
+      "path": ".agents/skills/codebase-context/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:7634198a92fcd2f92c380366821a413fc054f2a5f664aa29a4f0c1dc14008c94",
+      "template": ".agents/skills/codebase-context/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/codebase-context/references/architecture.md",
+      "kind": "file",
+      "hash": "sha256:4110286eaaa3f605de1ce1cca9cdceb080c7f244b3f1cea5fdd1773fe8f5c135",
+      "template": ".agents/skills/codebase-context/references/architecture.md"
+    },
+    {
+      "path": ".agents/skills/codebase-context/references/common.md",
+      "kind": "file",
+      "hash": "sha256:a4ede3307410604af36668c839512d811155da13d7e1aaac54d936684fa8810d",
+      "template": ".agents/skills/codebase-context/references/common.md"
+    },
+    {
+      "path": "docs/agents/evals/codebase-context.yaml",
+      "kind": "file",
+      "hash": "sha256:a76c895d26fd29a12034834686d39337500458c5ac3923e599ff740d209691a7",
+      "template": "docs/agents/evals/codebase-context.yaml"
+    },
+    {
+      "path": ".agents/skills/verification/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:b89bb4ec31cf5d83f792a6735508f8643c41500903fc8bd294a495e3fdee4522",
+      "template": ".agents/skills/verification/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/verification/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/verification/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/verification.yaml",
+      "kind": "file",
+      "hash": "sha256:126d9b8f31f5eee6a4c0b08847ef943ae843dea3500633205f9f798e7f7395df",
+      "template": "docs/agents/evals/verification.yaml"
+    },
+    {
+      "path": ".agents/skills/api-contracts/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:4f76d93ee3637270fb2019284c76877550fcf9aa80d2633956c76c86e6cfd0e8",
+      "template": ".agents/skills/api-contracts/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/api-contracts/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/api-contracts/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/api-contracts.yaml",
+      "kind": "file",
+      "hash": "sha256:466b997884865bc03e294e33176561a871084526b9f231b510a5733660593613",
+      "template": "docs/agents/evals/api-contracts.yaml"
+    },
+    {
+      "path": ".agents/skills/auth-and-permissions/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:c08c7567d139c92cc592d60494f27b3db09094896e724b615ae25f7991bf4a12",
+      "template": ".agents/skills/auth-and-permissions/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/auth-and-permissions/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/auth-and-permissions/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/auth-and-permissions.yaml",
+      "kind": "file",
+      "hash": "sha256:ba846d48bec15445ada6c04374e991ea85920915541e265ff89c945551aecc05",
+      "template": "docs/agents/evals/auth-and-permissions.yaml"
+    },
+    {
+      "path": ".agents/skills/database-migrations/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:1bc71cd938c60c197c92c1b274fce69fd06e9230019ea5ed6a0fdbaca35a5f51",
+      "template": ".agents/skills/database-migrations/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/database-migrations/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/database-migrations/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/database-migrations.yaml",
+      "kind": "file",
+      "hash": "sha256:8176f7bec8053e15233fb35e3e9abf116deecc40e0fbac7fd1d4b9afa0113866",
+      "template": "docs/agents/evals/database-migrations.yaml"
+    },
+    {
+      "path": ".agents/skills/security-review/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:b3bd671818c42244709a47bdf0b0fc9749231ec3eabe7e15145c92e9ede594e1",
+      "template": ".agents/skills/security-review/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/security-review/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/security-review/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/security-review.yaml",
+      "kind": "file",
+      "hash": "sha256:19023abd50141fac558c605a38a5d1b2f28c1bbfb65ef5a43968c2220d76367f",
+      "template": "docs/agents/evals/security-review.yaml"
+    },
+    {
+      "path": ".agents/skills/release/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:c49320f65ea5685465627b4044db6c199c734e1f693136143ef5078ee6f01964",
+      "template": ".agents/skills/release/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/release/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/release/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/release.yaml",
+      "kind": "file",
+      "hash": "sha256:e92e8f4a2893966ce6bdc8573e0795927116b09bbbef4e83b906c368ab9c19fb",
+      "template": "docs/agents/evals/release.yaml"
+    },
+    {
+      "path": ".agents/skills/docs-sync/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:7202acb11986670719047b94f4405d1ad7cb62ae7b526e8984b0999393e9fd5f",
+      "template": ".agents/skills/docs-sync/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/docs-sync/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/docs-sync/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/docs-sync.yaml",
+      "kind": "file",
+      "hash": "sha256:ab771a003762c471b6c2f7f138a175a828922d0cf567a07bfdcd77123848b596",
+      "template": "docs/agents/evals/docs-sync.yaml"
+    },
+    {
+      "path": ".agents/skills/mobile-api-auth/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:e1ed272178ac1f4442ecc6dd0f177cfa919e908a32b41ba4a7bb1bafaee698c3",
+      "template": ".agents/skills/mobile-api-auth/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/mobile-api-auth/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/mobile-api-auth/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/mobile-api-auth.yaml",
+      "kind": "file",
+      "hash": "sha256:73d1ab947502fcdb73499e71ae383a604cab96c3975f5179a6215901ab5c764a",
+      "template": "docs/agents/evals/mobile-api-auth.yaml"
+    },
+    {
+      "path": ".agents/skills/realtime-and-offline/SKILL.md",
+      "kind": "file",
+      "hash": "sha256:1328479b7ca7bc63424e1af7fd1a1147931d80021564761faf8819cd092b9a75",
+      "template": ".agents/skills/realtime-and-offline/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/realtime-and-offline/references/checklist.md",
+      "kind": "file",
+      "hash": "sha256:ef72d36017a0de84596a4d1f1697250539ff0447b978a952e72232e770eb6b55",
+      "template": ".agents/skills/realtime-and-offline/references/checklist.md"
+    },
+    {
+      "path": "docs/agents/evals/realtime-and-offline.yaml",
+      "kind": "file",
+      "hash": "sha256:dae757e4566e6c88804f0219bb1091f4fa11ab695c8b52c414e50856fc85fa2f",
+      "template": "docs/agents/evals/realtime-and-offline.yaml"
+    },
+    {
+      "path": "docs/agents/architecture.md",
+      "kind": "file",
+      "hash": "sha256:076ac34f8822318b748fe203a1285e295d0497836a2a9f62d3b770d413e39299",
+      "template": "docs/agents/architecture.md"
+    },
+    {
+      "path": "docs/agents/verification.md",
+      "kind": "file",
+      "hash": "sha256:2342e34839f766d121518710ee7b9759eb1e9661b75281bbe6021b85e18c88a7",
+      "template": "docs/agents/verification.md"
+    },
+    {
+      "path": "docs/agents/setup.md",
+      "kind": "file",
+      "hash": "sha256:e8551fba2f65d55e911e4405c7a21d7e937d87e19a7b99435e0bef3f89c3b974",
+      "template": "docs/agents/setup.md"
+    },
+    {
+      "path": "scripts/validate-agent-setup.mjs",
+      "kind": "file",
+      "hash": "sha256:d40bfdd778c8150941545e5252bbf4d734763fb2d81a78936f6165f6b1a59076",
+      "template": "scripts/validate-agent-setup.mjs"
+    },
+    {
+      "path": "opencode.jsonc",
+      "kind": "file",
+      "hash": "sha256:1b733478a520da9ef1895dff53c36bfb945aadc1179573ab75008e699ef9148a",
+      "template": "opencode.jsonc"
+    },
+    {
+      "path": ".opencode/agents/reviewer.md",
+      "kind": "file",
+      "hash": "sha256:cfee7f454be4fe406d9bb1f6b53eaef2c4a6d6e5305e84b54cd7b6badec265b9",
+      "template": ".opencode/agents/reviewer.md"
+    },
+    {
+      "path": ".opencode/commands/plan-feature.md",
+      "kind": "file",
+      "hash": "sha256:30af2c712188ae3ea3c2c72bab4c7ffbf0f32881e205d1eb9a8f4b2d223d32b3",
+      "template": ".opencode/commands/plan-feature.md"
+    },
+    {
+      "path": ".opencode/commands/verify-change.md",
+      "kind": "file",
+      "hash": "sha256:f3b7b302424a3c7876a5788a797f4cd949c34c93a752a3299454af3f9ed5482b",
+      "template": ".opencode/commands/verify-change.md"
+    },
+    {
+      "path": ".opencode/commands/review-change.md",
+      "kind": "file",
+      "hash": "sha256:dfdacebb39a0af34d7167bf3d06826dbbd6688a82fd0a79c67aa391969ca48cf",
+      "template": ".opencode/commands/review-change.md"
+    },
+    {
+      "path": ".opencode/commands/update-agent-setup.md",
+      "kind": "file",
+      "hash": "sha256:cfd7e7017509a4d193a6e44d9a4223ed36b138fb67cace64bbf52f3861bd763d",
+      "template": ".opencode/commands/update-agent-setup.md"
+    },
+    {
+      "path": ".gitignore",
+      "kind": "managed-block",
+      "hash": "sha256:e0f32f0a6e8e2cd9377314212f5939e43ae07ee7329b7c1d8c7a0e6f47124b6e",
+      "template": ".gitignore",
+      "blockId": "repo-agent-setup"
+    }
+  ],
+  "symlinks": [],
+  "skills": [
+    {
+      "id": "codebase-context",
+      "path": ".agents/skills/codebase-context",
+      "source": "builtin"
+    },
+    {
+      "id": "verification",
+      "path": ".agents/skills/verification",
+      "source": "builtin"
+    },
+    {
+      "id": "api-contracts",
+      "path": ".agents/skills/api-contracts",
+      "source": "profile"
+    },
+    {
+      "id": "auth-and-permissions",
+      "path": ".agents/skills/auth-and-permissions",
+      "source": "profile"
+    },
+    {
+      "id": "database-migrations",
+      "path": ".agents/skills/database-migrations",
+      "source": "profile"
+    },
+    {
+      "id": "security-review",
+      "path": ".agents/skills/security-review",
+      "source": "profile"
+    },
+    {
+      "id": "release",
+      "path": ".agents/skills/release",
+      "source": "profile"
+    },
+    {
+      "id": "docs-sync",
+      "path": ".agents/skills/docs-sync",
+      "source": "profile"
+    },
+    {
+      "id": "mobile-api-auth",
+      "path": ".agents/skills/mobile-api-auth",
+      "source": "profile"
+    },
+    {
+      "id": "realtime-and-offline",
+      "path": ".agents/skills/realtime-and-offline",
+      "source": "profile"
+    }
+  ],
+  "mcp": [],
+  "validators": {
+    "commands": [
+      "node scripts/validate-agent-setup.mjs",
+      "repo-agent-setup doctor ."
+    ]
+  },
+  "application": {
+    "managedRoots": [
+      "**/AGENTS.md",
+      "opencode.jsonc",
+      "CLAUDE.md",
+      ".cursor/rules/repo-agent-setup.mdc",
+      ".agents/**",
+      ".opencode/**",
+      ".claude/**",
+      ".codex/**",
+      "docs/agents/**",
+      "scripts/validate-agent-setup.mjs",
+      ".agent-setup-manifest.json",
+      ".agent-setup/project-profile.yaml",
+      ".gitignore"
+    ],
+    "boundaryHashes": {
+      "package.json": "sha256:6d4929b7e7541deab0280f5cb6e1c59c121150bb48f1ce9e8752e144d65b971b",
+      "tsconfig.json": "sha256:fa3ab2c68307025aac6df5481e73a76dbaf0b816985366ac839154d4882137e3"
+    },
+    "outsideTouched": []
+  },
+  "analysis": {
+    "profile": "library",
+    "confidence": 0.95
+  }
+}
