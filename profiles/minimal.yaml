@@ -1,0 +1,12 @@
+id: minimal
+title: Minimal setup
+detection:
+  - { key: empty, value: true, weight: 20 }
+requiredSkills: []
+optionalSkills: []
+mcpCandidates: []
+commands: [verify-change, update-agent-setup]
+evals: [trigger, application]
+risks:
+  - "Too little context: keep rules short and ask before adding skills"
+requiredQuestions: [C-01, P-01, P-02, V-01, V-05, G-01, G-07]

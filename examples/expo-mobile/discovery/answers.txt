@@ -1,0 +1,2 @@
+profile=mobile
+client=opencode

@@ -1,0 +1,17 @@
+id: library
+title: Library or CLI package
+detection:
+  - { key: published, value: true, weight: 12 }
+requiredSkills: []
+optionalSkills:
+  - { id: api-contracts, when: "exists architecture.contracts" }
+  - { id: docs-sync, when: "exists product.users" }
+  - { id: release, when: "exists development.release" }
+mcpCandidates:
+  - { name: context7, type: remote, url: "https://mcp.context7.com/mcp", reason: "Official runtime and tooling documentation" }
+commands: [plan-feature, verify-change, review-change, update-agent-setup]
+evals: [trigger, retrieval, application]
+risks:
+  - "Public API changes need an explicit compatibility contract"
+  - "Publishing is a human-only action"
+requiredQuestions: [C-01, P-01, P-02, P-05, P-06, X-01, X-09, X-10, A-01, A-07, A-08, S-03, V-01, V-02, V-07, V-08, G-01, G-03, G-05, G-07]
