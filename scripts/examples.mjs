@@ -38,9 +38,9 @@ function run(args, cwd = root) {
   const result = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   return `${result.stdout}${result.stderr}`
-    .split(cwd.split('/').at(-1) ?? '').join('<repo-name>')
+    .split(cwd).join('<repo>')
     .split(root).join('<project>')
-    .split(cwd).join('<repo>');
+    .split(cwd.split('/').at(-1) ?? '').join('<repo-name>');
 }
 
 function makeRepo(config, dir) {
