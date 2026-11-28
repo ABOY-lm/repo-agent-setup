@@ -36,14 +36,6 @@ function listAppDirs(root: string): { path: string; owner: string; purpose: stri
     .map((entry) => ({ path: `apps/${entry.name}`, owner: entry.name, purpose: `apps/${entry.name} application`, boundary: 'no deep imports' }));
 }
 
-function listAppDirs(root: string): { path: string; owner: string; purpose: string; boundary: string }[] {
-  const base = join(root, 'apps');
-  if (!existsSync(base)) return [];
-  return readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => ({
-    path: `apps/${e.name}`, owner: e.name, purpose: `apps/${e.name} implementation`, boundary: 'no deep imports',
-  }));
-}
-
 export async function readyFixture(name: FixtureName): Promise<{
   root: string; profile: ProjectProfile; analysis: AnalysisResult; specs: Map<ProfileId, ProfileSpec>;
 }> {
