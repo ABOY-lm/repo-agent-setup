@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stringify } from 'yaml';
 import { analyze } from '../../src/analysis/index.ts';
+import { runInstall } from '../../src/install/index.ts';
 import { loadProfiles } from '../../src/profiles/index.ts';
 import { createFixture, makeAnalysis, type FixtureName } from './fixtures.ts';
 import { tempRepo } from './temp.ts';
@@ -82,5 +83,11 @@ export async function readyRepo(name: FixtureName): Promise<string> {
   mkdirSync(join(root, '.agent-setup'), { recursive: true });
   writeFileSync(join(root, '.agent-setup/discovery-state.json'), `${JSON.stringify(state, null, 2)}\n`);
   writeFileSync(join(root, '.agent-setup/project-profile.yaml'), stringify(profile, { lineWidth: 120 }));
+  return root;
+}
+
+export async function readyInstalled(client: 'opencode' | 'claude' = 'opencode'): Promise<string> {
+  const root = await readyRepo('next');
+  await runInstall(root, { profile: 'web', client, yes: true, mcp: false });
   return root;
 }
