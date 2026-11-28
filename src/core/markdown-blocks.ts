@@ -79,5 +79,5 @@ export function removeBlock(text: string): string {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split('\n').map(rawLine);
   const rebuilt = [...lines.slice(0, range.start), ...lines.slice(range.end + 1)].join(eol);
-  return rebuilt.replace(/\n{3,}$/, '\n\n');
+  return rebuilt.replace(/\n+$/, eol);
 }
