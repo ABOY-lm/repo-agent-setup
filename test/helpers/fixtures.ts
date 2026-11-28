@@ -77,7 +77,7 @@ export function createFixture(name: FixtureName, root: string): void {
   if (name === 'fastapi') {
     put(root, 'pyproject.toml', '[project]\nname = "acme-api"\ndependencies = ["fastapi", "sqlalchemy", "alembic"]\n[tool.pytest.ini_options]\n');
     put(root, 'app/main.py', 'from fastapi import FastAPI\napp = FastAPI()\n');
-    put(root, 'app/auth.py', 'def current_user(token: str): return None\n');
+    put(root, 'app/auth.py', 'import jwt\nfrom fastapi.security import OAuth2PasswordBearer\n\noauth2 = OAuth2PasswordBearer(tokenUrl="token")\n\ndef current_user(token: str): return jwt.decode(token, "key")\n');
     put(root, 'migrations/versions/0001_init.py', 'def upgrade(): pass\n');
     put(root, 'tests/test_main.py', 'def test_root(): pass\n');
     put(root, 'Dockerfile', 'FROM python:3.13\n');
