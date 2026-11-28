@@ -60,28 +60,38 @@ and no git mutations occur. See `docs/troubleshooting.md` for doctor IDs and rep
 
 ## Prompts for agents
 
+The complete tool source, profiles, templates, examples and documentation live in the
+GitHub repository: **https://github.com/ABOYrbx/repo-agent-setup** (private — the agent
+needs access to read or clone it). Use that repository as the source of truth for the
+CLI, flags, profiles and generated artifacts rather than guessing from memory.
+
 ### Existing project
 
 ```text
 Install a project-specific agent setup into this existing repository using
-repo-agent-setup. First inspect the current state (`repo-agent-setup analyze .`
-or `discover .`) and show me the proposed profile together with its evidence. Then
-walk through the discovery interview one question at a time, explaining briefly why
-each question is asked. After I answer, generate the artifacts with
-`repo-agent-setup install .` and validate them with `repo-agent-setup doctor .`.
-Do not overwrite foreign files, do not read secret values, do not change application
-code, and do not create any commits. At the end, report what was written and which
-conflict policies apply.
+repo-agent-setup. The tool's source, profiles and docs are in the private GitHub repo
+https://github.com/ABOYrbx/repo-agent-setup — read or clone it first (I will grant
+access) and follow its README and docs/ as the source of truth for commands and flags.
+First inspect the current state (`repo-agent-setup analyze .` or `discover .`) and show
+me the proposed profile together with its evidence. Then walk through the discovery
+interview one question at a time, explaining briefly why each question is asked. After
+I answer, generate the artifacts with `repo-agent-setup install .` and validate them
+with `repo-agent-setup doctor .`. Do not overwrite foreign files, do not read secret
+values, do not change application code, and do not create any commits. At the end,
+report what was written and which conflict policies apply.
 ```
 
 ### New project
 
 ```text
 Set up a project-specific agent configuration for this new repository using
-repo-agent-setup. Since there is little code yet, start with the `minimal` profile
-and `opencode` as the primary client. Run `repo-agent-setup discover .`, answer the
-catalog questions with `answer` (one question at a time, each with a short rationale),
-then generate `AGENTS.md`, the skills, the docs, the validator and the manifest via
+repo-agent-setup. The tool's source, profiles and docs are in the private GitHub repo
+https://github.com/ABOYrbx/repo-agent-setup — read or clone it first (I will grant
+access) and follow its README and docs/ as the source of truth for commands and flags.
+Since there is little code yet, start with the `minimal` profile and `opencode` as the
+primary client. Run `repo-agent-setup discover .`, answer the catalog questions with
+`answer` (one question at a time, each with a short rationale), then generate
+`AGENTS.md`, the skills, the docs, the validator and the manifest via
 `repo-agent-setup install .`. Check the result with `repo-agent-setup doctor .` and
 briefly report which rules and skills now apply, and how to update them as the project
 changes (`repo-agent-setup update . --dry-run`).
