@@ -14,17 +14,20 @@ network, no commits, no deploys.
 Install the CLI globally with one command (Node.js 22.18+ required):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/c6a9267/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
 ```
 
-Or install a specific version by setting `VERSION` before the pipe:
+The script looks up the **latest GitHub release** automatically, downloads its source
+tarball and runs `npm install -g` on it. Re-running the command updates to the newest
+release — no README change needed when a new version ships.
+
+To pin a specific version instead, set `VERSION` before the pipe:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | VERSION=v0.1.0 sh
 ```
 
-The script downloads the pinned release tarball from GitHub and runs
-`npm install -g` on it. You can also install directly without the script:
+You can also install a release directly without the script:
 
 ```sh
 npm install -g https://codeload.github.com/ABOYrbx/repo-agent-setup/tar.gz/refs/tags/v0.1.0
