@@ -19,6 +19,6 @@ test('install.sh downloads a pinned release and installs the CLI globally', () =
 
 test('README documents the one-command curl install', () => {
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  assert.match(readme, /curl .*install\.sh.*\| sh/);
+  assert.match(readme, /curl .*\/install\.sh.*\| sh/);
   assert.match(readme, /npm install -g .*repo-agent-setup/);
 });
