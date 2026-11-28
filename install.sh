@@ -1,6 +1,6 @@
 #!/bin/sh
 # Install the repo-agent-setup CLI globally from a pinned GitHub release.
-# Usage: curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
+# Usage: curl -fsSL https://github.com/ABOYrbx/repo-agent-setup/releases/latest/download/install.sh | sh
 set -eu
 
 REPO="ABOYrbx/repo-agent-setup"
