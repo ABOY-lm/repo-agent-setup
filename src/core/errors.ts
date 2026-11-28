@@ -12,6 +12,13 @@ export class BinaryFileError extends Error {
   }
 }
 
+export class SecretDetectedError extends Error {
+  constructor(rule: string, path: string) {
+    super(`secret pattern ${rule} refused before writing ${path}`);
+    this.name = 'SecretDetectedError';
+  }
+}
+
 export class JsoncConflictError extends Error {
   constructor(message: string) {
     super(message);

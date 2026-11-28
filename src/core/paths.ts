@@ -16,6 +16,7 @@ export const MANAGED_ROOTS: readonly string[] = [
   '.agent-setup-manifest.json',
   '.agent-setup/project-profile.yaml',
   '.gitignore',
+  '*.agent-setup-new',
 ];
 
 function inside(root: string, candidate: string): boolean {
@@ -24,6 +25,7 @@ function inside(root: string, candidate: string): boolean {
 }
 
 function matches(rel: string, pattern: string): boolean {
+  if (pattern.startsWith('*.') && !rel.includes('/')) return rel.endsWith(pattern.slice(1));
   if (pattern.endsWith('/**')) {
     const prefix = pattern.slice(0, -3);
     return rel === prefix || rel.startsWith(`${prefix}/`);

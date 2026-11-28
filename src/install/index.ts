@@ -7,7 +7,7 @@ import { analyze } from '../analysis/index.ts';
 import { writeAtomic } from '../core/fs-ops.ts';
 import { applyPlan, type WriteOp } from '../core/plan.ts';
 import { hashFile } from '../core/hash.ts';
-import { setOwnedKeys } from '../core/jsonc.ts';
+import { canonical, readOwnedKeys, setOwnedKeys } from '../core/jsonc.ts';
 import { MANAGED_ROOTS } from '../core/paths.ts';
 import { loadCatalog } from '../discovery/catalog.ts';
 import { loadDiscovery } from '../discovery/state.ts';
@@ -19,7 +19,14 @@ export { readManifest, writeManifest } from '../manifest/read-write.ts';
 import { reconcile, type ReconcileEntry } from '../manifest/reconcile.ts';
 import { loadProfiles } from '../profiles/index.ts';
 import { VERSION } from '../version.ts';
-import type { AnalysisResult, Artifact, ClientId, Manifest, ProfileId, ProjectProfile } from '../types.ts';
+import type { AnalysisResult, Artifact, ClientId, McpEntry, Manifest, ProfileId, ProfileSpec, ProjectProfile } from '../types.ts';
+
+export function enabledMcp(profile: ProjectProfile, specs: Map<ProfileId, ProfileSpec>, allowed: boolean): McpEntry[] {
+  if (!allowed) return [];
+  const candidates = specs.get(profile.profile ?? 'custom')?.mcpCandidates ?? [];
+  const chosen = new Set((profile.agents?.mcp ?? []).filter((entry) => entry.enabled).map((entry) => entry.name));
+  return candidates.filter((entry) => chosen.has(entry.name));
+}
 
 export interface InstallOptions {
   profile: ProfileId;
@@ -67,20 +74,40 @@ export function profileFromAnalysis(analysis: AnalysisResult, options: InstallOp
 
 async function assertComplete(root: string, options: InstallOptions): Promise<string[]> {
   const state = await loadDiscovery(root);
-  if (state && state.confidence >= 0.8 && state.openQuestions.length === 0) return [];
-  const missing = (await loadCatalog()).filter((question) => question.required).map((question) => question.id);
+  if (state && state.confidence >= 0.8 && state.openQuestions.length === 0 && state.contradictions.length === 0) return [];
+  // A committed profile is authoritative in CI, where discovery state is working data and absent.
+  const profilePath = join(root, '.agent-setup/project-profile.yaml');
+  if (existsSync(profilePath)) {
+    const committed = parseYaml(readFileSync(profilePath, 'utf8')) as ProjectProfile;
+    if ((committed.confidence?.overall ?? 0) >= 0.8 && committed.provenance && Object.keys(committed.provenance).length > 0)
+      return [];
+  }
+  const catalog = await loadCatalog();
+  const answered = new Set(Object.keys(state?.answers ?? {}));
+  const missing = catalog.filter((question) => question.required && !answered.has(question.id)).map((question) => question.id);
   const error = new Error(`--yes requires a complete saved profile; missing: ${missing.join(', ')}`) as Error & { code: number };
   error.code = 3;
   throw error;
 }
 
-function resolveWrite(artifact: Artifact, write: WriteOp, root: string): WriteOp {
-  if (write.kind !== 'write' || artifact.kind !== 'jsonc-key' || artifact.path !== 'opencode.jsonc') return write;
+function resolveWrite(artifact: Artifact, write: WriteOp, root: string, adopt: boolean): { op: WriteOp; adopted: string[] } {
+  if (write.kind !== 'write' || artifact.kind !== 'jsonc-key' || artifact.path !== 'opencode.jsonc') return { op: write, adopted: [] };
   const abs = join(root, write.path);
-  if (!existsSync(abs)) return write;
+  if (!existsSync(abs)) return { op: write, adopted: [] };
   const existing = readFileSync(abs, 'utf8');
   const desired = parseJsonc(artifact.content) as Record<string, unknown>;
-  return { ...write, content: setOwnedKeys(existing, desired).content };
+  if (adopt) {
+    const owned = readOwnedKeys(existing, Object.keys(desired));
+    const kept: Record<string, unknown> = {};
+    const adopted: string[] = [];
+    for (const [key, value] of Object.entries(desired)) {
+      if (key in owned && canonical(owned[key]) !== canonical(value)) adopted.push(key);
+      else kept[key] = value;
+    }
+    if (Object.keys(kept).length === 0) return { op: { ...write, kind: 'remove' }, adopted };
+    return { op: { ...write, content: setOwnedKeys(existing, kept).content }, adopted };
+  }
+  return { op: { ...write, content: setOwnedKeys(existing, desired).content }, adopted: [] };
 }
 
 export async function runInstall(root: string, options: InstallOptions): Promise<InstallResult> {
@@ -89,13 +116,14 @@ export async function runInstall(root: string, options: InstallOptions): Promise
   const state = await loadDiscovery(root);
   const profile = profileFromAnalysis(analysis, options);
   const profilePath = join(root, '.agent-setup/project-profile.yaml');
-  if (!existsSync(profilePath)) {
+  if (!existsSync(profilePath) && !options.dryRun) {
     mkdirSync(join(root, '.agent-setup'), { recursive: true });
     writeAtomic(profilePath, stringifyYaml(profile, { lineWidth: 120 }));
   }
   const specs = await loadProfiles();
   const clients: ClientId[] = [options.client, ...(profile.clients?.optional ?? [])];
-  const artifacts = await planArtifacts(profile, analysis, { specs, clients, mcp: options.mcp === false ? [] : [] });
+  const enabled = enabledMcp(profile, specs, options.mcp !== false);
+  const artifacts = await planArtifacts(profile, analysis, { specs, clients, mcp: enabled });
   const manifest = await readManifest(root);
   const result = reconcile(artifacts, manifest, root, { adopt: options.adopt, force: options.force });
 
@@ -103,9 +131,24 @@ export async function runInstall(root: string, options: InstallOptions): Promise
     return { status: 'needs-attention', changed: [], conflicts: result.conflicts, questions: state?.openQuestions ?? [] };
   }
 
+  if (options.force && !options.dryRun) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    for (const write of result.writes) {
+      const abs = join(root, write.path);
+      if (!existsSync(abs)) continue;
+      const backupPath = join(root, '.agent-setup/backup', stamp, write.path);
+      mkdirSync(join(backupPath, '..'), { recursive: true });
+      writeAtomic(backupPath, readFileSync(abs, 'utf8'));
+    }
+  }
+
+  const adoptedKeys: string[] = [];
   const writes = result.writes.map((write) => {
     const artifact = artifacts.find((item) => item.path === write.path);
-    return artifact ? resolveWrite(artifact, write, root) : write;
+    if (!artifact) return write;
+    const resolved = resolveWrite(artifact, write, root, options.adopt === true);
+    adoptedKeys.push(...resolved.adopted.map((key) => `${write.path}:${key}`));
+    return resolved.op;
   });
   await applyPlan(root, writes, { dryRun: options.dryRun });
 
@@ -130,7 +173,7 @@ export async function runInstall(root: string, options: InstallOptions): Promise
     files: result.files,
     symlinks: result.symlinks,
     skills,
-    mcp: [],
+    mcp: enabled.map((entry) => ({ name: entry.name, type: entry.type, url: entry.url, configPath: 'opencode.jsonc' })),
     validators: { commands: ['node scripts/validate-agent-setup.mjs', 'repo-agent-setup doctor .'] },
     application: { managedRoots: [...MANAGED_ROOTS], boundaryHashes, outsideTouched: [] },
     analysis: { profile: options.profile, confidence: state?.confidence ?? 0 },

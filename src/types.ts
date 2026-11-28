@@ -260,6 +260,8 @@ export interface ManifestFile {
   template: string;
   blockId?: string;
   adopted?: boolean;
+  /** Canonical owned JSONC subtree, so unrelated user keys never conflict or block removal. */
+  owned?: string;
 }
 
 export interface ManifestSymlink {

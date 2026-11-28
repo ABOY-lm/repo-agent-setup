@@ -20,7 +20,7 @@ test('claude adapter links each skill and keeps existing dirs', () => {
     '.claude/agents/reviewer.md',
   ]);
   const link = artifacts.find((a) => a.path === '.claude/skills/verification');
-  assert.equal(link?.content, '../../../.agents/skills/verification');
+  assert.equal(link?.content, '../../.agents/skills/verification');
   assert.match(artifacts.find((a) => a.path === 'CLAUDE.md')!.content, /@AGENTS\.md/);
 });
 

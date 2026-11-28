@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readFileSync, readlinkSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
 import { hashFile } from '../core/hash.ts';
 import { assertManagedPath } from '../core/paths.ts';
@@ -101,16 +101,14 @@ export function checkSymlinks(root: string, manifest: Manifest | null): Diagnost
   const out: Diagnostic[] = [];
   for (const link of manifest?.symlinks ?? []) {
     const abs = join(root, link.path);
-    if (!existsSync(abs)) {
-      out.push(warning('symlink-missing', `missing symlink ${link.path}`, link.path, { fixable: true, repair: link.target }));
-    } else {
-      try {
-        const actual = relative(join(abs, '..'), readFileSync(abs, 'utf8')) || readFileSync(abs, 'utf8');
-        if (actual !== link.target) out.push(warning('symlink-target-mismatch', `symlink ${link.path} points elsewhere`, link.path));
-      } catch {
-        out.push(warning('symlink-mismatch', `expected a symlink at ${link.path}`, link.path));
-      }
+    let actual: string | null = null;
+    try { actual = readlinkSync(abs); } catch { /* not a link */ }
+    if (actual === null) {
+      if (existsSync(abs)) out.push(error('symlink-not-a-link', `expected a symlink at ${link.path}`, link.path));
+      else out.push(warning('symlink-missing', `missing symlink ${link.path}`, link.path, { fixable: true, repair: link.target }));
+      continue;
     }
+    if (actual !== link.target) out.push(error('symlink-target-mismatch', `symlink ${link.path} points at ${actual}, expected ${link.target}`, link.path));
   }
   return out;
 }

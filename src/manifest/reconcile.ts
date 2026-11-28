@@ -1,5 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse as parseJsonc } from 'jsonc-parser';
+import { canonical, readOwnedKeys } from '../core/jsonc.ts';
 import { readBlock, upsertBlock } from '../core/markdown-blocks.ts';
 import { sha256 } from '../core/hash.ts';
 import type { WriteOp } from '../core/plan.ts';
@@ -33,6 +35,31 @@ function existingText(root: string, path: string): string | null {
   try { return readFileSync(abs, 'utf8'); } catch { return null; }
 }
 
+function readLinkSync(abs: string): string | null {
+  try { return lstatSync(abs).isSymbolicLink() ? readlinkSync(abs) : null; } catch { return null; }
+}
+
+function owned(text: string, keys: string[]): string {
+  return canonical(readOwnedKeys(text, keys));
+}
+
+// The manifest hash stays the whole generated content so remove can verify it
+// byte-for-byte. JSONC conflict detection uses `owned`, the canonical subtree
+// the tool owns, so unrelated user keys and comments never create a conflict.
+function templateHash(artifact: Artifact): string {
+  return `sha256:${sha256(artifact.content)}`;
+}
+
+function currentHash(artifact: Artifact, existing: string): string {
+  if (artifact.kind === 'managed-block') return `sha256:${sha256(readBlock(existing) ?? '')}`;
+  return `sha256:${sha256(existing)}`;
+}
+
+function ownedOf(artifact: Artifact, text: string): string | undefined {
+  if (artifact.kind !== 'jsonc-key') return undefined;
+  return owned(text, Object.keys(parseJsonc(artifact.content) as Record<string, unknown>));
+}
+
 export function reconcile(
   artifacts: Artifact[],
   manifest: Manifest | null,
@@ -46,13 +73,27 @@ export function reconcile(
   const symlinks: Manifest['symlinks'] = [];
   const known = new Map((manifest?.files ?? []).map((file) => [file.path, file]));
   const adoptedDirs = new Set<string>();
-  const normalized = (text: string): string => text.replace(/\n+$/, '');
 
   for (const artifact of artifacts) {
     if ([...adoptedDirs].some((dir) => artifact.path.startsWith(`${dir}/`))) continue;
     if (artifact.kind === 'symlink') {
-      const current = existingText(root, artifact.path);
-      if (current !== artifact.content) writes.push({ kind: 'symlink', path: artifact.path, target: artifact.content });
+      const abs = join(root, artifact.path);
+      const link = readLinkSync(abs);
+      const blocking = (link !== null && link !== artifact.content) || (link === null && existsSync(abs));
+      if (blocking) {
+        if (options.adopt) {
+          entries.push({ path: artifact.path, action: 'adopt' });
+          continue;
+        }
+        const conflict = { path: artifact.path, action: 'conflict' as const, reason: 'existing file or symlink at skill link path' };
+        conflicts.push(conflict);
+        entries.push(conflict);
+        continue;
+      }
+      if (link !== artifact.content) {
+        const source = artifact.path.replace(/^\.claude\/skills\//, '.agents/skills/');
+        writes.push({ kind: 'symlink', path: artifact.path, target: artifact.content, copyFrom: source });
+      }
       symlinks.push({ path: artifact.path, target: artifact.content, strategy: 'symlink' });
       continue;
     }
@@ -76,36 +117,32 @@ export function reconcile(
     }
 
     if (prior && existing !== null) {
-      const currentHash = `sha256:${sha256(artifact.kind === 'managed-block' ? (readBlock(existing) ?? '') : existing)}`;
-      if (currentHash !== prior.hash && !options.force) {
+      const modified = artifact.kind === 'jsonc-key'
+        ? ownedOf(artifact, existing) !== prior.owned
+        : currentHash(artifact, existing) !== prior.hash;
+      if (modified && !options.force) {
         const conflict = { path: artifact.path, action: 'user-modified' as const, reason: 'changed since install' };
         entries.push(conflict);
         conflicts.push(conflict);
         continue;
       }
-      if (prior.hash === `sha256:${sha256(artifact.content)}` && artifact.kind !== 'managed-block') {
+      if (prior.hash === templateHash(artifact)) {
         entries.push({ path: artifact.path, action: 'unchanged' });
         files.push(prior);
         continue;
       }
     }
 
-    if (artifact.kind === 'managed-block' && prior && prior.hash === `sha256:${sha256(artifact.content)}`) {
-      entries.push({ path: artifact.path, action: 'unchanged' });
-      files.push(prior);
-      continue;
-    }
-
     const content = managedContent(artifact, existing, root);
-    const hash = `sha256:${sha256(artifact.kind === 'managed-block' ? artifact.content : artifact.content)}`;
     writes.push({ kind: 'write', path: artifact.path, content });
     entries.push({ path: artifact.path, action: prior ? 'update' : 'added' });
     files.push({
       path: artifact.path,
       kind: artifact.kind === 'managed-block' ? 'managed-block' : 'file',
-      hash,
+      hash: templateHash(artifact),
       template: artifact.path,
       ...(artifact.kind === 'managed-block' ? { blockId: 'repo-agent-setup' } : {}),
+      ...(artifact.kind === 'jsonc-key' ? { owned: ownedOf(artifact, artifact.content) } : {}),
     });
   }
 
