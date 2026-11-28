@@ -17,6 +17,14 @@ const TEXTS: Record<string, { frontmatter: string[]; body: string }> = {
     frontmatter: ['description: Update the agent setup'],
     body: 'Run `repo-agent-setup update . --dry-run`, then `repo-agent-setup doctor .`. Use the `verification` skill to check the result before applying updates.',
   },
+  'grill-plan': {
+    frontmatter: ['description: Stress-test a plan before code', 'agent: plan'],
+    body: 'Use the `grill-plan` skill on $ARGUMENTS. Ask one question at a time, read the codebase instead of asking what it already answers, and show a corrected plan before any file changes.',
+  },
+  handoff: {
+    frontmatter: ['description: Write a handoff for a fresh session'],
+    body: 'Use the `handoff` skill. Write a compact document with purpose, decisions, open questions, suggested skills and artifact pointers for $ARGUMENTS.',
+  },
 };
 
 export function generateCommands(selected: string[], _profile: ProjectProfile): Artifact[] {
