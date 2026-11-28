@@ -81,20 +81,33 @@ values, do not change application code, and do not create any commits. At the en
 report what was written and which conflict policies apply.
 ```
 
-### New project
+### New project (empty folder)
 
 ```text
-Set up a project-specific agent configuration for this new repository using
-repo-agent-setup. The tool's source, profiles and docs are in the GitHub repo
+This folder is completely empty — there is no code, no config and no repository yet.
+Help me turn it into a new software project with a plan and a foundation.
+The tool's source, profiles and docs are in the GitHub repo
 https://github.com/ABOYrbx/repo-agent-setup — read or clone it first and follow its
 README and docs/ as the source of truth for commands and flags.
-Since there is little code yet, start with the `minimal` profile and `opencode` as the
-primary client. Run `repo-agent-setup discover .`, answer the catalog questions with
-`answer` (one question at a time, each with a short rationale), then generate
-`AGENTS.md`, the skills, the docs, the validator and the manifest via
-`repo-agent-setup install .`. Check the result with `repo-agent-setup doctor .` and
-briefly report which rules and skills now apply, and how to update them as the project
-changes (`repo-agent-setup update . --dry-run`).
+
+1. Ask me what the project should do, who will use it, the intended platform/stack,
+   the most important flows, what must be true for it to count as done, and any
+   non-goals. Ask one question at a time and explain briefly why each matters.
+2. From my answers, choose a profile (`minimal` is a safe default) and write a short
+   project plan: purpose, users, critical flows, boundaries, success criteria, the
+   proposed architecture areas and the skills/rules the agents will need. Show it to
+   me and let me correct it before anything is written.
+3. Record the answers with `repo-agent-setup answer . --id <id> --value <value>
+   --rationale "<why>"`, run `repo-agent-setup plan .` to show the artifact list, then
+   generate the foundation with `repo-agent-setup install .`: `AGENTS.md`, the skills,
+   `docs/agents/`, the validator and the manifest.
+4. Validate with `repo-agent-setup doctor .`, then briefly report the plan, which
+   rules and skills now apply, and how to evolve the project later with
+   `repo-agent-setup update . --dry-run`.
+
+Do not invent facts from an empty folder — everything must come from my answers.
+Do not read secret values, do not touch anything outside this folder, and do not
+create commits.
 ```
 
 ## Development
