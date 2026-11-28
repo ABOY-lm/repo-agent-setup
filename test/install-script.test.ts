@@ -9,7 +9,8 @@ test('install.sh downloads a pinned release and installs the CLI globally', () =
   const script = readFileSync(join(root, 'install.sh'), 'utf8');
   assert.match(script, /^#!/);
   assert.match(script, /set -e/);
-  assert.match(script, /VERSION=.*\$\{VERSION:-/);
+  assert.match(script, /VERSION:-/);
+  assert.match(script, /releases\/latest/);
   assert.match(script, /REPO="ABOYrbx\/repo-agent-setup"/);
   assert.match(script, /codeload\.github\.com\/.*REPO/);
   assert.match(script, /npm install -g/);

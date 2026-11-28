@@ -3,9 +3,19 @@
 # Usage: curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
 set -eu
 
-VERSION="${VERSION:-v0.1.0}"
 REPO="ABOYrbx/repo-agent-setup"
-URL="https://codeload.github.com/${REPO}/tar.gz/refs/tags/${VERSION}"
+API="https://api.github.com/repos/${REPO}/releases/latest"
+
+if [ -n "${VERSION:-}" ]; then
+  TAG="$VERSION"
+else
+  TAG=$(curl -fsSL "$API" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)
+  if [ -z "$TAG" ]; then
+    echo "error: could not determine the latest release; set VERSION explicitly" >&2
+    exit 1
+  fi
+fi
+URL="https://codeload.github.com/${REPO}/tar.gz/refs/tags/${TAG}"
 
 if ! command -v node >/dev/null 2>&1; then
   echo "error: Node.js 22.18+ is required" >&2
