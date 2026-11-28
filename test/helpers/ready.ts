@@ -1,10 +1,11 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stringify } from 'yaml';
 import { analyze } from '../../src/analysis/index.ts';
 import { loadProfiles } from '../../src/profiles/index.ts';
 import { createFixture, makeAnalysis, type FixtureName } from './fixtures.ts';
 import { tempRepo } from './temp.ts';
-import type { AnalysisResult, ProfileId, ProfileSpec, ProjectProfile } from '../../src/types.ts';
+import type { AnalysisResult, DiscoveryState, ProfileId, ProfileSpec, ProjectProfile } from '../../src/types.ts';
 
 export function profileFor(id: ProfileId): ProjectProfile {
   return {
@@ -36,12 +37,7 @@ function listAppDirs(root: string): { path: string; owner: string; purpose: stri
     .map((entry) => ({ path: `apps/${entry.name}`, owner: entry.name, purpose: `apps/${entry.name} application`, boundary: 'no deep imports' }));
 }
 
-export async function readyFixture(name: FixtureName): Promise<{
-  root: string; profile: ProjectProfile; analysis: AnalysisResult; specs: Map<ProfileId, ProfileSpec>;
-}> {
-  const root = tempRepo();
-  createFixture(name, root);
-  const analysis = await analyze(root);
+function profileForAnalysis(analysis: AnalysisResult): ProjectProfile {
   const id: ProfileId = analysis.published ? 'library'
     : analysis.hasMobileNative ? 'mobile'
       : analysis.hasWorkspaces ? 'monorepo' : 'web';
@@ -54,14 +50,37 @@ export async function readyFixture(name: FixtureName): Promise<{
       ...(analysis.layout.workspaces ?? []).map((w) => ({ path: w.path, owner: w.path.split('/').at(-1) ?? w.path, purpose: `${w.path} package`, boundary: 'no deep imports' })),
       ...listAppDirs(analysis.root),
     ],
+    contracts: analysis.contracts.map((c) => ({ name: c.name, path: c.path, kind: c.kind })),
   };
   profile.development = { ...profile.development, commands: { ...analysis.commands } };
-  if (analysis.contracts.length) {
-    profile.architecture = {
-      ...profile.architecture,
-      contracts: analysis.contracts.map((c) => ({ name: c.name, path: c.path, kind: c.kind })),
-    };
-  }
+  return profile;
+}
+
+export async function readyFixture(name: FixtureName): Promise<{
+  root: string; profile: ProjectProfile; analysis: AnalysisResult; specs: Map<ProfileId, ProfileSpec>;
+}> {
+  const root = tempRepo();
+  createFixture(name, root);
+  const analysis = await analyze(root);
   const specs = await loadProfiles();
-  return { root, profile, analysis, specs };
+  return { root, profile: profileForAnalysis(analysis), analysis, specs };
+}
+
+export async function readyRepo(name: FixtureName): Promise<string> {
+  const root = tempRepo();
+  createFixture(name, root);
+  const analysis = await analyze(root);
+  const profile = profileForAnalysis(analysis);
+  const state: DiscoveryState = {
+    profile: profile.profile as ProfileId,
+    clients: { primary: 'opencode', optional: [] },
+    answers: {},
+    openQuestions: [],
+    confidence: 0.95,
+    contradictions: [],
+  };
+  mkdirSync(join(root, '.agent-setup'), { recursive: true });
+  writeFileSync(join(root, '.agent-setup/discovery-state.json'), `${JSON.stringify(state, null, 2)}\n`);
+  writeFileSync(join(root, '.agent-setup/project-profile.yaml'), stringify(profile, { lineWidth: 120 }));
+  return root;
 }
