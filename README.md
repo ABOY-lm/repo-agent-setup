@@ -60,25 +60,30 @@ and no git mutations occur. See `docs/troubleshooting.md` for doctor IDs and rep
 
 ## Prompts for agents
 
-The complete tool source, profiles, templates, examples and documentation live in the
-GitHub repository: **https://github.com/ABOYrbx/repo-agent-setup**. Use that repository
-as the source of truth for the CLI, flags, profiles and generated artifacts rather than
-guessing from memory.
+The CLI is used via `npx repo-agent-setup` — you do not need to clone the tool repository.
+The skills the agent needs are available locally: the Superpowers workflow skills
+(`brainstorming`, `writing-plans`, `test-driven-development`, `verification-before-completion`,
+`requesting-code-review`, `finishing-a-development-branch`, and the others) that your
+agent client already provides, plus the project skills in `.agents/skills/` that
+`repo-agent-setup` generates. Use those directly; do not fetch or read the whole
+`repo-agent-setup` repository.
 
 ### Existing project
 
 ```text
 Install a project-specific agent setup into this existing repository using
-repo-agent-setup. The tool's source, profiles and docs are in the GitHub repo
-https://github.com/ABOYrbx/repo-agent-setup — read or clone it first and follow its
-README and docs/ as the source of truth for commands and flags.
-First inspect the current state (`repo-agent-setup analyze .` or `discover .`) and show
-me the proposed profile together with its evidence. Then walk through the discovery
-interview one question at a time, explaining briefly why each question is asked. After
-I answer, generate the artifacts with `repo-agent-setup install .` and validate them
-with `repo-agent-setup doctor .`. Do not overwrite foreign files, do not read secret
-values, do not change application code, and do not create any commits. At the end,
-report what was written and which conflict policies apply.
+repo-agent-setup. Use the CLI via `npx repo-agent-setup` — do not clone or read the
+tool's GitHub repo. Work with the skills already available locally: the Superpowers
+workflow skills (`brainstorming`, `writing-plans`, `test-driven-development`,
+`verification-before-completion`, `requesting-code-review`, `finishing-a-development-branch`,
+etc.) and the project skills in `.agents/skills/` that the installer generates.
+First inspect the current state (`npx repo-agent-setup analyze .` or `discover .`) and
+show me the proposed profile together with its evidence. Then walk through the
+discovery interview one question at a time, explaining briefly why each question is
+asked. After I answer, generate the artifacts with `npx repo-agent-setup install .`
+and validate them with `npx repo-agent-setup doctor .`. Do not overwrite foreign files,
+do not read secret values, do not change application code, and do not create any
+commits. At the end, report what was written and which conflict policies apply.
 ```
 
 ### New project (empty folder)
@@ -86,9 +91,12 @@ report what was written and which conflict policies apply.
 ```text
 This folder is completely empty — there is no code, no config and no repository yet.
 Help me turn it into a new software project with a plan and a foundation.
-The tool's source, profiles and docs are in the GitHub repo
-https://github.com/ABOYrbx/repo-agent-setup — read or clone it first and follow its
-README and docs/ as the source of truth for commands and flags.
+Use `npx repo-agent-setup` for the CLI — do not clone or read the tool's GitHub repo.
+Use the skills already available locally: the Superpowers workflow skills
+(`brainstorming`, `writing-plans`, `test-driven-development`,
+`verification-before-completion`, `requesting-code-review`,
+`finishing-a-development-branch`, etc.) and the project skills in `.agents/skills/`
+that the installer generates. Work with those directly.
 
 1. Ask me what the project should do, who will use it, the intended platform/stack,
    the most important flows, what must be true for it to count as done, and any
@@ -97,13 +105,13 @@ README and docs/ as the source of truth for commands and flags.
    project plan: purpose, users, critical flows, boundaries, success criteria, the
    proposed architecture areas and the skills/rules the agents will need. Show it to
    me and let me correct it before anything is written.
-3. Record the answers with `repo-agent-setup answer . --id <id> --value <value>
-   --rationale "<why>"`, run `repo-agent-setup plan .` to show the artifact list, then
-   generate the foundation with `repo-agent-setup install .`: `AGENTS.md`, the skills,
-   `docs/agents/`, the validator and the manifest.
-4. Validate with `repo-agent-setup doctor .`, then briefly report the plan, which
+3. Record the answers with `npx repo-agent-setup answer . --id <id> --value <value>
+   --rationale "<why>"`, run `npx repo-agent-setup plan .` to show the artifact list,
+   then generate the foundation with `npx repo-agent-setup install .`: `AGENTS.md`,
+   the skills, `docs/agents/`, the validator and the manifest.
+4. Validate with `npx repo-agent-setup doctor .`, then briefly report the plan, which
    rules and skills now apply, and how to evolve the project later with
-   `repo-agent-setup update . --dry-run`.
+   `npx repo-agent-setup update . --dry-run`.
 
 Do not invent facts from an empty folder — everything must come from my answers.
 Do not read secret values, do not touch anything outside this folder, and do not
