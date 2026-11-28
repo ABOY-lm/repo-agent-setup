@@ -9,6 +9,27 @@ and a manifest. Analysis happens before generation, and facts, assumptions and d
 stay separate. Only agent artifacts are written: no application code, no secrets, no
 network, no commits, no deploys.
 
+## Installation
+
+Install the CLI globally with one command (Node.js 22.18+ required):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
+```
+
+Or install a specific version by setting `VERSION` before the pipe:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | VERSION=v0.1.0 sh
+```
+
+The script downloads the pinned release tarball from GitHub and runs
+`npm install -g` on it. You can also install directly without the script:
+
+```sh
+npm install -g https://codeload.github.com/ABOYrbx/repo-agent-setup/tar.gz/refs/tags/v0.1.0
+```
+
 ## Five-minute path
 
 ```sh
