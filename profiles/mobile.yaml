@@ -1,0 +1,20 @@
+id: mobile
+title: Mobile application
+detection:
+  - { key: frameworks, value: expo, weight: 14 }
+  - { key: frameworks, value: react-native, weight: 14 }
+  - { key: hasMobileNative, value: true, weight: 12 }
+requiredSkills: []
+optionalSkills:
+  - { id: mobile-architecture, when: "profile == 'mobile'" }
+  - { id: mobile-api-auth, when: "exists security.auth.mechanism" }
+  - { id: realtime-and-offline, when: "exists platforms.requirements.offline" }
+  - { id: security-review, when: "exists security.sensitiveData" }
+mcpCandidates:
+  - { name: context7, type: remote, url: "https://mcp.context7.com/mcp", reason: "Official SDK documentation for native modules" }
+commands: [plan-feature, verify-change, review-change, update-agent-setup]
+evals: [trigger, retrieval, application, pressure]
+risks:
+  - "Native modules and WebView boundaries break assumptions from web code"
+  - "Offline and push state needs device evidence"
+requiredQuestions: [C-01, P-01, P-02, P-03, X-01, X-02, X-03, X-04, X-05, X-06, X-07, X-08, X-09, X-10, A-01, A-06, S-01, S-03, S-07, V-01, V-02, V-03, V-04, G-01, G-03, G-07]
