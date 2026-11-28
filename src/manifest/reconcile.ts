@@ -80,6 +80,7 @@ export function reconcile(
       if (currentHash !== prior.hash && !options.force) {
         const conflict = { path: artifact.path, action: 'user-modified' as const, reason: 'changed since install' };
         entries.push(conflict);
+        conflicts.push(conflict);
         continue;
       }
       if (prior.hash === `sha256:${sha256(artifact.content)}` && artifact.kind !== 'managed-block') {

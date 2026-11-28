@@ -35,7 +35,7 @@ export interface InstallResult {
   questions: string[];
 }
 
-function profileFromAnalysis(analysis: AnalysisResult, options: InstallOptions): ProjectProfile {
+export function profileFromAnalysis(analysis: AnalysisResult, options: InstallOptions): ProjectProfile {
   const profilePath = join(analysis.root, '.agent-setup/project-profile.yaml');
   const profile: ProjectProfile = existsSync(profilePath)
     ? parseYaml(readFileSync(profilePath, 'utf8')) as ProjectProfile
