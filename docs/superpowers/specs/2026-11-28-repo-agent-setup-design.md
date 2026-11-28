@@ -2,7 +2,7 @@
 
 Date: 2026-11-28
 Status: proposed
-Author: lead developer (with Lennard)
+Author: lead developer (with ABOYrbx)
 Working name: `repo-agent-setup`
 
 ## 1. Intent
