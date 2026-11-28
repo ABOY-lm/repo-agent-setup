@@ -18,6 +18,15 @@ test('install writes only allowlisted paths and a manifest', async () => {
   assert.ok(existsSync(join(root, '.agent-setup/project-profile.yaml')));
 });
 
+test('install writes the committed profile yaml when only a discovery state exists', async () => {
+  const root = tempRepo();
+  createFixture('next', root);
+  mkdirSync(join(root, '.agent-setup'), { recursive: true });
+  writeFileSync(join(root, '.agent-setup/discovery-state.json'), JSON.stringify({ profile: 'web', clients: { primary: 'opencode', optional: [] }, answers: {}, openQuestions: [], confidence: 0.95, contradictions: [] }));
+  await runInstall(root, { profile: 'web', client: 'opencode', yes: true, mcp: false });
+  assert.ok(existsSync(join(root, '.agent-setup/project-profile.yaml')));
+});
+
 test('dry-run performs no writes', async () => {
   const root = await readyRepo('next');
   const before = treeHash(root);
