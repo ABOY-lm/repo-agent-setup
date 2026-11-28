@@ -14,7 +14,7 @@ network, no commits, no deploys.
 Install the CLI globally with one command (Node.js 22.18+ required):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
+curl -fsSL https://github.com/ABOYrbx/repo-agent-setup/releases/latest/download/install.sh | sh
 ```
 
 The script looks up the **latest GitHub release** automatically, downloads its source
@@ -24,7 +24,7 @@ release — no README change needed when a new version ships.
 To pin a specific version instead, set `VERSION` before the pipe:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | VERSION=v0.1.0 sh
+curl -fsSL https://github.com/ABOYrbx/repo-agent-setup/releases/latest/download/install.sh | VERSION=v0.1.0 sh
 ```
 
 You can also install a release directly without the script:
