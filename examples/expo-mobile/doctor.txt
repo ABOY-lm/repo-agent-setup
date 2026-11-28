@@ -1,1 +1,1 @@
-error: required-file-missing — missing required file .agent-setup/project-profile.yaml
+ok: agent setup is healthy

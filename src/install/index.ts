@@ -1,8 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
+import { stringify as stringifyYaml } from 'yaml';
 import { parse as parseYaml } from 'yaml';
 import { analyze } from '../analysis/index.ts';
+import { writeAtomic } from '../core/fs-ops.ts';
 import { applyPlan, type WriteOp } from '../core/plan.ts';
 import { hashFile } from '../core/hash.ts';
 import { setOwnedKeys } from '../core/jsonc.ts';
@@ -11,6 +13,7 @@ import { loadCatalog } from '../discovery/catalog.ts';
 import { loadDiscovery } from '../discovery/state.ts';
 import { planArtifacts } from '../generate/index.ts';
 import { readManifest, writeManifest } from '../manifest/read-write.ts';
+
 
 export { readManifest, writeManifest } from '../manifest/read-write.ts';
 import { reconcile, type ReconcileEntry } from '../manifest/reconcile.ts';
@@ -85,6 +88,11 @@ export async function runInstall(root: string, options: InstallOptions): Promise
   if (options.yes) await assertComplete(root, options);
   const state = await loadDiscovery(root);
   const profile = profileFromAnalysis(analysis, options);
+  const profilePath = join(root, '.agent-setup/project-profile.yaml');
+  if (!existsSync(profilePath)) {
+    mkdirSync(join(root, '.agent-setup'), { recursive: true });
+    writeAtomic(profilePath, stringifyYaml(profile, { lineWidth: 120 }));
+  }
   const specs = await loadProfiles();
   const clients: ClientId[] = [options.client, ...(profile.clients?.optional ?? [])];
   const artifacts = await planArtifacts(profile, analysis, { specs, clients, mcp: options.mcp === false ? [] : [] });
