@@ -14,7 +14,7 @@ network, no commits, no deploys.
 Install the CLI globally with one command (Node.js 22.18+ required):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ABOYrbx/repo-agent-setup/c6a9267/install.sh | sh
 ```
 
 Or install a specific version by setting `VERSION` before the pipe:
