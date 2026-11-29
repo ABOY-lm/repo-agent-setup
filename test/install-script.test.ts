@@ -23,3 +23,11 @@ test('README documents the one-command curl install', () => {
   assert.match(readme, /curl .*\/install\.sh.*\| sh/);
   assert.match(readme, /npm install -g .*repo-agent-setup/);
 });
+
+test('README prompts include design capture and design interview', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /\/design-system/);
+  assert.match(readme, /DESIGN\.md/);
+  assert.match(readme, /colors.*contrast.*typography/s);
+  assert.match(readme, /mockups/i);
+});

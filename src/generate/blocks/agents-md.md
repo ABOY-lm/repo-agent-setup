@@ -36,6 +36,7 @@ Current code and config → this file → the listed skills → `docs/agents/*` 
 2. Make the smallest change that satisfies the request; no orthogonal edits.
 3. Touch only what was asked; leave unrelated files and boundaries alone.
 4. Define success criteria, then loop until they are verified with evidence.
+5. After writing a plan or design, ask the next question yourself in this project; never end the turn and wait for the user to write a message.
 
 ## Verification
 

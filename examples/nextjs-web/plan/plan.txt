@@ -1,4 +1,4 @@
-profile=custom artifacts=33
+profile=custom artifacts=38
   AGENTS.md
   .agents/skills/codebase-context/SKILL.md
   .agents/skills/codebase-context/references/architecture.md
@@ -19,6 +19,10 @@ profile=custom artifacts=33
   .agents/skills/superpowers-flow/SKILL.md
   .agents/skills/superpowers-flow/references/checklist.md
   docs/agents/evals/superpowers-flow.yaml
+  .agents/skills/design-system/SKILL.md
+  .agents/skills/design-system/references/design-checklist.md
+  .agents/skills/design-system/references/checklist.md
+  docs/agents/evals/design-system.yaml
   docs/agents/architecture.md
   docs/agents/verification.md
   docs/agents/setup.md
@@ -30,5 +34,6 @@ profile=custom artifacts=33
   .opencode/commands/verify-change.md
   .opencode/commands/review-change.md
   .opencode/commands/handoff.md
+  .opencode/commands/design-system.md
   .opencode/commands/update-agent-setup.md
   .gitignore
