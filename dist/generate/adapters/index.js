@@ -4,7 +4,7 @@ import { generateMcp } from "../mcp.js";
 export function generateAdapter(client, context) {
     if (client === 'opencode') {
         const config = generateMcp(context.profile, context.mcp ?? []);
-        const commands = generateCommands(['plan-feature', 'grill-plan', 'verify-change', 'review-change', 'handoff', 'update-agent-setup'], context.profile);
+        const commands = generateCommands(['plan-feature', 'grill-plan', 'verify-change', 'review-change', 'handoff', 'design-system', 'update-agent-setup'], context.profile);
         const reviewer = generateReviewer('opencode', context.profile);
         return [config, ...(reviewer ? [reviewer] : []), ...commands];
     }
