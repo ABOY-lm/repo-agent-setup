@@ -20,6 +20,7 @@ const MANDATORY = [
   { id: 'test-driven-development', reason: 'failed test before implementation' },
   { id: 'handoff', reason: 'carry context between sessions' },
   { id: 'superpowers-flow', reason: 'brainstorm to subagent review' },
+  { id: 'design-system', reason: 'capture or design the UI system' },
 ];
 
 export function selectSkills(
@@ -180,6 +181,23 @@ function descriptor(id: string, c: { test: string; areas: string[]; contracts: s
       mistakes: ['Cloning the tool repository for skills', 'Skipping the plan on a multi-step task'],
       stops: ['Stop if a required local skill is unavailable', 'Stop when review finds a Critical issue'],
       references: ['checklist.md'],
+    },
+    'design-system': {
+      trigger: `capturing or designing the UI system in ${area}: colors, contrast, typography, components`,
+      principle: 'A design is either read from evidence or approved by the user; never guessed.',
+      whenList: ['An existing project needs its design documented', 'A new UI needs colors, contrast and components decided'],
+      notWhenList: ['The task is backend-only with no UI', 'The user wants a one-line style tweak'],
+      workflow: [
+        '1. Existing project: read theme files, CSS variables, Tailwind config and components; collect file:line evidence.',
+        `2. New project: ask one question at a time about purpose, audience, colors, contrast target (WCAG AA/AAA), typography, spacing, radius, motion, components, features, responsive and accessibility.`,
+        '3. Show mockups (text sketches or an HTML preview) and wait for approval before writing anything.',
+        '4. Write docs/agents/DESIGN.md with tokens, contrast pairs, type/spacing scales, components, states, breakpoints, a11y checks, decisions and open questions.',
+        '5. If DESIGN.md already exists, treat it as the source of truth and preserve user edits.',
+      ],
+      quick: ['existing: read and cite', 'new: ask then mock up', 'DESIGN.md is source of truth'],
+      mistakes: ['Guessing colors without evidence', 'Writing DESIGN.md before mockups are approved', 'Overwriting user design decisions'],
+      stops: ['Stop when evidence is missing and mark it as an assumption', 'Stop until the user approves the mockups'],
+      references: ['design-checklist.md', 'checklist.md'],
     },
     'security-review': {
       trigger: `reviewing auth, permissions or sensitive data in ${area} (${c.auth})`,

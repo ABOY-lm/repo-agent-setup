@@ -6,7 +6,7 @@ import { generateSkill, selectSkills } from '../src/generate/skills.ts';
 import { profileFor } from './helpers/ready.ts';
 import { readyFixture } from './helpers/ready.ts';
 
-const CORE = ['codebase-context', 'verification', 'grill-plan', 'test-driven-development', 'handoff', 'superpowers-flow'];
+const CORE = ['codebase-context', 'verification', 'grill-plan', 'test-driven-development', 'handoff', 'superpowers-flow', 'design-system'];
 
 test('every project gets the six core quality skills', async () => {
   for (const name of ['next', 'expo', 'fastapi'] as const) {
@@ -23,6 +23,7 @@ test('core skills carry their specific workflow', async () => {
     'test-driven-development': /failing test first/i,
     handoff: /handoff document/i,
     'superpowers-flow': /reviewer.+agent/i,
+    'design-system': /one question at a time/i,
   };
   for (const [id, expected] of Object.entries(expectations)) {
     const [skill] = generateSkill(id, profile, analysis, { id, source: 'builtin', reason: 'core' });
@@ -42,6 +43,17 @@ test('AGENTS.md has the Karpathy working rules', async () => {
   assert.match(text, /only what was asked/i);
   assert.match(text, /success criteria/i);
   for (const id of CORE) assert.ok(text.includes(`\`${id}\``), `AGENTS.md missing skill ${id}`);
+});
+
+test('design-system skill has both modes and mockup guidance', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const [skill] = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
+  const body = skill?.content ?? '';
+  assert.match(body, /existing project/i);
+  assert.match(body, /new project/i);
+  assert.match(body, /mockups/i);
+  assert.match(body, /DESIGN\.md/i);
+  assert.match(body, /WCAG/i);
 });
 
 test('grill-plan and handoff commands are generated', async () => {
