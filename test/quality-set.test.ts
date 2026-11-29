@@ -45,6 +45,17 @@ test('AGENTS.md has the Karpathy working rules', async () => {
   for (const id of CORE) assert.ok(text.includes(`\`${id}\``), `AGENTS.md missing skill ${id}`);
 });
 
+test('design checklist reference covers every design section', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const artifacts = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
+  const ref = artifacts.find((a) => a.path === '.agents/skills/design-system/references/design-checklist.md');
+  assert.ok(ref, 'design-checklist.md missing');
+  for (const heading of ['Tokens', 'Contrast', 'Typography', 'Spacing', 'Motion', 'Components', 'States', 'Responsive', 'Accessibility', 'Decisions', 'Open Questions']) {
+    assert.match(ref.content, new RegExp(`^## ${heading}`, 'm'), `missing ${heading}`);
+  }
+  assert.match(ref.content, /WCAG/);
+});
+
 test('design-system skill has both modes and mockup guidance', async () => {
   const { profile, analysis } = await readyFixture('next');
   const [skill] = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
