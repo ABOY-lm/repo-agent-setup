@@ -29,6 +29,7 @@ export function varsFor(profile, analysis) {
             '`test-driven-development` — failing test before implementation',
             '`handoff` — carry intent and decisions to a fresh session',
             '`superpowers-flow` — local brainstorm → plan → TDD → review',
+            '`design-system` — capture or design the UI system in DESIGN.md',
             ...(profile.agents?.desiredSkills ?? []).map((skill) => `\`${String(skill)}\` — project-requested skill`),
         ],
         contracts: (profile.architecture?.contracts ?? []).map((c) => `\`${c.path}\` (${c.kind}): ${c.name}`),
