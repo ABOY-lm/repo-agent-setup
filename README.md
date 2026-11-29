@@ -104,7 +104,8 @@ etc.) and the project skills in `.agents/skills/` that the installer generates.
 First inspect the current state (`npx repo-agent-setup analyze .` or `discover .`) and
 show me the proposed profile together with its evidence. Then walk through the
 discovery interview one question at a time, explaining briefly why each question is
-asked. After I answer, generate the artifacts with `npx repo-agent-setup install .`
+asked. After a plan is written, keep asking me one question at a time in the project
+instead of stopping and waiting for me to write a message. After I answer, generate the artifacts with `npx repo-agent-setup install .`
 and validate them with `npx repo-agent-setup doctor .`. Then run `/design-system` in
 capture mode: read the existing theme, CSS variables, Tailwind config and components,
 cite file:line evidence, and document the design in `docs/agents/DESIGN.md` (colors,
@@ -133,7 +134,8 @@ that the installer generates. Work with those directly.
 2. From my answers, choose a profile (`minimal` is a safe default) and write a short
    project plan: purpose, users, critical flows, boundaries, success criteria, the
    proposed architecture areas and the skills/rules the agents will need. Show it to
-   me and let me correct it before anything is written.
+   me, then keep asking one question at a time in the project until it is confirmed —
+   do not stop and wait for me to write a message. Nothing is written before approval.
 3. Record the answers with `npx repo-agent-setup answer . --id <id> --value <value>
    --rationale "<why>"`, run `npx repo-agent-setup plan .` to show the artifact list,
    then generate the foundation with `npx repo-agent-setup install .`: `AGENTS.md`,
@@ -141,8 +143,9 @@ that the installer generates. Work with those directly.
 4. Run `/design-system` in propose mode. Ask me one question at a time about the
    purpose and audience, colors, contrast target (WCAG AA/AAA), typography, spacing,
    radius, motion, components, UI features, responsive behavior and accessibility.
-   Show me mockups (text sketches or an HTML preview) and wait for my approval before
-   writing anything. Then write the approved design to `docs/agents/DESIGN.md`.
+   Show me mockups (text sketches or an HTML preview), then keep asking one question at
+   a time in the project until the design is approved — do not stop and wait for me to
+   write a message. Then write the approved design to `docs/agents/DESIGN.md`.
 5. Validate with `npx repo-agent-setup doctor .`, then briefly report the plan, the
    design decisions, which rules and skills now apply, and how to evolve the project
    later with `npx repo-agent-setup update . --dry-run`.

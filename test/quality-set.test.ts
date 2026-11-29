@@ -45,6 +45,18 @@ test('AGENTS.md has the Karpathy working rules', async () => {
   for (const id of CORE) assert.ok(text.includes(`\`${id}\``), `AGENTS.md missing skill ${id}`);
 });
 
+test('skills keep asking questions after a plan instead of stopping', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  for (const id of ['grill-plan', 'design-system', 'superpowers-flow']) {
+    const [skill] = generateSkill(id, profile, analysis, { id, source: 'builtin', reason: 'core' });
+    const body = skill?.content ?? '';
+    assert.match(body, /ask (me |the user )?one question at a time/i, `${id}: no follow-up question`);
+    assert.match(body, /do not (end|stop) the turn/i, `${id}: may stop and wait`);
+  }
+  const agents = generateAgentsMd(profile, analysis);
+  assert.match(agents, /ask the next question yourself/i);
+});
+
 test('design checklist reference covers every design section', async () => {
   const { profile, analysis } = await readyFixture('next');
   const artifacts = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
