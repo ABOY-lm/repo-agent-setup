@@ -25,6 +25,10 @@ const TEXTS: Record<string, { frontmatter: string[]; body: string }> = {
     frontmatter: ['description: Write a handoff for a fresh session'],
     body: 'Use the `handoff` skill. Write a compact document with purpose, decisions, open questions, suggested skills and artifact pointers for $ARGUMENTS.',
   },
+  'design-system': {
+    frontmatter: ['description: Capture or design the UI system', 'agent: plan'],
+    body: 'Use the `design-system` skill on $ARGUMENTS. In an existing project, read theme and components and document evidence in docs/agents/DESIGN.md. For a new project, ask one question at a time about colors, contrast, typography, spacing, motion and features, show mockups, get approval, then write docs/agents/DESIGN.md.',
+  },
 };
 
 export function generateCommands(selected: string[], _profile: ProjectProfile): Artifact[] {
