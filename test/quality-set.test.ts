@@ -67,13 +67,17 @@ test('design-system skill has both modes and mockup guidance', async () => {
   assert.match(body, /WCAG/i);
 });
 
-test('grill-plan and handoff commands are generated', async () => {
+test('grill-plan, handoff and design-system commands are generated', async () => {
   const artifacts = generateAdapter('opencode', {
     profile: profileFor('web'), skills: [], clients: ['opencode'],
   });
   const paths = artifacts.map((a) => a.path);
   assert.ok(paths.includes('.opencode/commands/grill-plan.md'));
   assert.ok(paths.includes('.opencode/commands/handoff.md'));
+  const design = artifacts.find((a) => a.path === '.opencode/commands/design-system.md');
+  assert.ok(design, 'design-system command missing');
+  assert.match(design.content, /design-system/i);
+  assert.match(design.content, /DESIGN\.md/i);
   const grill = artifacts.find((a) => a.path === '.opencode/commands/grill-plan.md');
   assert.match(grill?.content ?? '', /one question at a time/i);
   assert.match(grill?.content ?? '', /read the codebase/i);
