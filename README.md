@@ -105,9 +105,14 @@ First inspect the current state (`npx repo-agent-setup analyze .` or `discover .
 show me the proposed profile together with its evidence. Then walk through the
 discovery interview one question at a time, explaining briefly why each question is
 asked. After I answer, generate the artifacts with `npx repo-agent-setup install .`
-and validate them with `npx repo-agent-setup doctor .`. Do not overwrite foreign files,
-do not read secret values, do not change application code, and do not create any
-commits. At the end, report what was written and which conflict policies apply.
+and validate them with `npx repo-agent-setup doctor .`. Then run `/design-system` in
+capture mode: read the existing theme, CSS variables, Tailwind config and components,
+cite file:line evidence, and document the design in `docs/agents/DESIGN.md` (colors,
+contrast, typography, spacing, motion, components, states, responsive, accessibility,
+decisions). If `DESIGN.md` already exists, treat it as the source of truth and preserve
+my edits. Do not overwrite foreign files, do not read secret values, do not change
+application code, and do not create any commits. At the end, report what was written
+and which conflict policies apply.
 ```
 
 ### New project (empty folder)
@@ -133,9 +138,14 @@ that the installer generates. Work with those directly.
    --rationale "<why>"`, run `npx repo-agent-setup plan .` to show the artifact list,
    then generate the foundation with `npx repo-agent-setup install .`: `AGENTS.md`,
    the skills, `docs/agents/`, the validator and the manifest.
-4. Validate with `npx repo-agent-setup doctor .`, then briefly report the plan, which
-   rules and skills now apply, and how to evolve the project later with
-   `npx repo-agent-setup update . --dry-run`.
+4. Run `/design-system` in propose mode. Ask me one question at a time about the
+   purpose and audience, colors, contrast target (WCAG AA/AAA), typography, spacing,
+   radius, motion, components, UI features, responsive behavior and accessibility.
+   Show me mockups (text sketches or an HTML preview) and wait for my approval before
+   writing anything. Then write the approved design to `docs/agents/DESIGN.md`.
+5. Validate with `npx repo-agent-setup doctor .`, then briefly report the plan, the
+   design decisions, which rules and skills now apply, and how to evolve the project
+   later with `npx repo-agent-setup update . --dry-run`.
 
 Do not invent facts from an empty folder — everything must come from my answers.
 Do not read secret values, do not touch anything outside this folder, and do not
