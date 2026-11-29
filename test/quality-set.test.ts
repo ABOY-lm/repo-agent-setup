@@ -68,6 +68,17 @@ test('design checklist reference covers every design section', async () => {
   assert.match(ref.content, /WCAG/);
 });
 
+test('design-system checks for an existing DESIGN.md before writing', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const [skill] = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
+  const body = skill?.content ?? '';
+  const preserve = body.search(/already exists[^\n]*source of truth/i);
+  const write = body.search(/(update or create|write)[^\n]*DESIGN\.md/i);
+  assert.ok(preserve >= 0, 'no preserve-existing instruction');
+  assert.ok(write >= 0, 'no write instruction');
+  assert.ok(preserve < write, 'preserve instruction must come before the write');
+});
+
 test('design-system skill has both modes and mockup guidance', async () => {
   const { profile, analysis } = await readyFixture('next');
   const [skill] = generateSkill('design-system', profile, analysis, { id: 'design-system', source: 'builtin', reason: 'core' });
