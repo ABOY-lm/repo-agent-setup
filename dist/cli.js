@@ -11,6 +11,7 @@ import { planArtifacts } from "./generate/index.js";
 import { runInstall } from "./install/index.js";
 import { readManifest } from "./manifest/read-write.js";
 import { runRemove } from "./remove/index.js";
+import { runSetupCommand } from "./setup-command.js";
 import { runUpdate } from "./update/index.js";
 import { VERSION } from "./version.js";
 export const COMMANDS = [
@@ -23,6 +24,7 @@ export const COMMANDS = [
     'update',
     'remove',
     'eval',
+    'setup-command',
 ];
 function stdio() {
     return {
@@ -40,6 +42,8 @@ function help() {
         ...COMMANDS.map((command) => `  ${command}`),
         '',
         'Flags: --json, --quiet, --verbose, --no-color, --cwd <path>',
+        '',
+        'Global command: setup-command [--out <path>] [--check] [--print]',
     ].join('\n');
 }
 async function runAnalyze(args, io) {
@@ -250,6 +254,8 @@ export async function main(argv, io = stdio()) {
         io.err(`unknown command: ${command}`);
         return 2;
     }
+    if (command === 'setup-command')
+        return runSetupCommand(argv.slice(1), io);
     if (command === 'analyze')
         return runAnalyze(argv.slice(1), io);
     if (command === 'discover')

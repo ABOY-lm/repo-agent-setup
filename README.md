@@ -155,6 +155,22 @@ Do not read secret values, do not touch anything outside this folder, and do not
 create commits.
 ```
 
+## Global `/setup` command
+
+The prompts above are also available as a global OpenCode command, so any session can start the
+interview without cloning this repository or copying text around:
+
+```sh
+repo-agent-setup setup-command            # writes ~/.config/opencode/commands/setup.md
+repo-agent-setup setup-command --check    # exit 1 when the file is missing or outdated
+repo-agent-setup setup-command --print    # print it instead of writing
+```
+
+Use `--out <path>` for another location, for example a project's `.opencode/commands/setup.md`.
+The generated command routes `/setup new`, `/setup exist`, `/setup update` and `/setup status`,
+runs a preflight (Node, CLI, target state) and checks on every invocation whether it still
+matches the installed CLI. Regenerate it after an update.
+
 ## Development
 
 Node 22+, `npm test` (node:test), `npm run typecheck`, `npm run build`.

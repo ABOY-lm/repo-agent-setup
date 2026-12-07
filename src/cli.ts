@@ -11,6 +11,7 @@ import { planArtifacts } from './generate/index.ts';
 import { runInstall } from './install/index.ts';
 import { readManifest } from './manifest/read-write.ts';
 import { runRemove } from './remove/index.ts';
+import { runSetupCommand } from './setup-command.ts';
 import { runUpdate } from './update/index.ts';
 import { VERSION } from './version.ts';
 import type { ClientId, ProfileId } from './types.ts';
@@ -25,6 +26,7 @@ export const COMMANDS = [
   'update',
   'remove',
   'eval',
+  'setup-command',
 ] as const;
 
 export interface IO {
@@ -49,6 +51,8 @@ function help(): string {
     ...COMMANDS.map((command) => `  ${command}`),
     '',
     'Flags: --json, --quiet, --verbose, --no-color, --cwd <path>',
+    '',
+    'Global command: setup-command [--out <path>] [--check] [--print]',
   ].join('\n');
 }
 
@@ -230,6 +234,7 @@ export async function main(argv: string[], io: IO = stdio()): Promise<number> {
     return 2;
   }
 
+  if (command === 'setup-command') return runSetupCommand(argv.slice(1), io);
   if (command === 'analyze') return runAnalyze(argv.slice(1), io);
   if (command === 'discover') return runDiscoverCommand(argv.slice(1), io);
   if (command === 'answer') return runAnswerCommand(argv.slice(1), io);
