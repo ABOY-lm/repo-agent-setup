@@ -11,6 +11,12 @@ function lookup(vars: Record<string, unknown>, key: string): unknown {
   }, vars);
 }
 
+function isTruthy(value: unknown): boolean {
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'string') return value.length > 0;
+  return Boolean(value);
+}
+
 function expandBlock(kind: 'each' | 'if', text: string, vars: Record<string, unknown>): string {
   const opening = new RegExp(`\\{\\{#${kind}\\s+([\\w.]+)\\}\\}`);
   let result = text;
@@ -37,7 +43,7 @@ function expandBlock(kind: 'each' | 'if', text: string, vars: Record<string, unk
     const value = lookup(vars, key);
     if (value === undefined) throw new MissingVariableError(key);
     let replacement = '';
-    if (kind === 'if') replacement = value ? render(body, vars) : '';
+    if (kind === 'if') replacement = isTruthy(value) ? render(body, vars) : '';
     else if (Array.isArray(value)) replacement = value.map((item) => render(body, { ...vars, this: item })).join('');
     else replacement = render(body, { ...vars, this: value });
     result = result.slice(0, start) + replacement + result.slice(close + closeTag.length);

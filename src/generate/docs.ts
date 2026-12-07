@@ -3,17 +3,18 @@ import { fileURLToPath } from 'node:url';
 import { render } from '../core/render.ts';
 import type { AnalysisResult, Artifact, ProjectProfile } from '../types.ts';
 import { varsFor } from './agents-md.ts';
+import { generateMcpFallback } from './mcp.ts';
 
 function template(name: string): string {
   return readFileSync(fileURLToPath(new URL(`./blocks/${name}.md`, import.meta.url)), 'utf8');
 }
 
-export function generateDocs(profile: ProjectProfile, analysis: AnalysisResult): Artifact[] {
+export function generateDocs(profile: ProjectProfile, analysis: AnalysisResult, mcpSummary = generateMcpFallback([])): Artifact[] {
   const vars = varsFor(profile, analysis);
   return [
     { path: 'docs/agents/architecture.md', kind: 'file', content: render(template('docs-architecture'), vars) },
     { path: 'docs/agents/verification.md', kind: 'file', content: render(template('docs-verification'), vars) },
-    { path: 'docs/agents/setup.md', kind: 'file', content: render(template('docs-setup'), vars) },
+    { path: 'docs/agents/setup.md', kind: 'file', content: render(template('docs-setup'), { ...vars, mcpSummary }) },
   ];
 }
 

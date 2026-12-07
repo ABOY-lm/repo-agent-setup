@@ -7,8 +7,8 @@ Setup version {{setupVersion}}, profile {{profile}}, primary client {{client}}.
 - `AGENTS.md` and nested instruction files (managed blocks)
 - `.agents/skills/` — the single source of truth for skills
 - `.opencode/` — reviewer and commands (OpenCode primary)
-- client adapters for {{#each optionalClients}}{{this}}{{/each}}
-- `docs/agents/` — architecture, verification and evaluations
+{{#if optionalClients}}- client adapters for {{optionalClients}}
+{{/if}}- `docs/agents/` — architecture, verification and evaluations
 - `scripts/validate-agent-setup.mjs` and `.agent-setup-manifest.json`
 
 ## Ownership
@@ -29,8 +29,7 @@ repo-agent-setup remove . --dry-run
 
 ## MCP servers
 
-{{#each mcpNotes}}- {{this}}
-{{/each}}
+{{mcpSummary}}
 
 Remote servers use OAuth; sign in through the client (`/mcps`). The CLI never asks for or stores credentials. Each documentation server has a Markdown fallback: use the project's own docs and the reference files in the skills when the server is unavailable.
 

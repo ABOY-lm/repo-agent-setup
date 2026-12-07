@@ -22,6 +22,14 @@ test('docs artifacts explain verification and ownership', async () => {
   assert.match(docs.find((d) => d.path.endsWith('verification.md'))!.content, /pnpm test/);
 });
 
+test('setup.md leaves no empty sections and keeps the MCP fallback inside its section', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const setup = generateDocs(profile, analysis, 'No MCP servers are configured. Use the Markdown docs in this repository.').find((d) => d.path.endsWith('setup.md'))!.content;
+  assert.doesNotMatch(setup, /^- client adapters for\s*$/m);
+  assert.match(setup, /## MCP servers\n\nNo MCP servers are configured\./);
+  assert.doesNotMatch(setup, /\n\n\n/);
+});
+
 test('nested instructions exist only for owned workspace areas and stay short', async () => {
   const { profile, analysis } = await readyFixture('monorepo');
   const nested = generateNestedInstructions(profile, analysis);
@@ -31,4 +39,19 @@ test('nested instructions exist only for owned workspace areas and stay short', 
     assert.ok(n.content.split('\n').length <= 40);
   }
   assert.equal(generateNestedInstructions(profileFor('web'), webAnalysis()).length, 0);
+});
+
+test('setup doc has no empty sections and keeps the MCP summary in its section', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const setup = generateDocs(profile, analysis, 'No MCP servers are configured.').find((d) => d.path.endsWith('setup.md'))!.content;
+  assert.doesNotMatch(setup, /^- client adapters for\s*$/m);
+  assert.match(setup, /## MCP servers\n\nNo MCP servers are configured\./);
+});
+
+test('setup docs never leave empty sections', async () => {
+  const { profile, analysis } = await readyFixture('next');
+  const setup = generateDocs(profile, analysis, 'No MCP servers are configured.').find((d) => d.path.endsWith('setup.md'))!.content;
+  assert.doesNotMatch(setup, /^- client adapters for\s*$/m);
+  assert.match(setup, /## MCP servers\n\nNo MCP servers are configured\./);
+  assert.doesNotMatch(setup, /\n\n\n/);
 });

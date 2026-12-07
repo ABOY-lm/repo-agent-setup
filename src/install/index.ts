@@ -45,6 +45,13 @@ export interface InstallResult {
   questions: string[];
 }
 
+export function skillsFromArtifacts(artifacts: Artifact[], adopted: Iterable<string> = []): Manifest['skills'] {
+  const adoptedDirs = new Set(adopted);
+  return artifacts
+    .filter((artifact) => artifact.path.endsWith('/SKILL.md') && ![...adoptedDirs].some((dir) => artifact.path.startsWith(`${dir}/`)))
+    .map((artifact) => ({ id: artifact.skillId as string, path: artifact.path.replace(/\/SKILL\.md$/, ''), source: artifact.source ?? 'generated' }));
+}
+
 export function profileFromAnalysis(analysis: AnalysisResult, options: InstallOptions): ProjectProfile {
   const profilePath = join(analysis.root, '.agent-setup/project-profile.yaml');
   const profile: ProjectProfile = existsSync(profilePath)
@@ -153,9 +160,7 @@ export async function runInstall(root: string, options: InstallOptions): Promise
   await applyPlan(root, writes, { dryRun: options.dryRun });
 
   const adopted = new Set(result.entries.filter((entry) => entry.action === 'adopt').map((entry) => entry.path));
-  const skills = artifacts
-    .filter((artifact) => artifact.path.endsWith('/SKILL.md') && ![...adopted].some((dir) => artifact.path.startsWith(`${dir}/`)))
-    .map((artifact) => ({ id: artifact.skillId as string, path: artifact.path.replace(/\/SKILL\.md$/, ''), source: artifact.source ?? 'generated' }));
+  const skills = skillsFromArtifacts(artifacts, adopted);
 
   const boundaryHashes: Record<string, string> = {};
   for (const file of ['package.json', 'tsconfig.json', 'pnpm-lock.yaml']) {

@@ -6,7 +6,7 @@ import { readBlock, upsertBlock } from "../core/markdown-blocks.js";
 import { sha256 } from "../core/hash.js";
 function managedContent(artifact, existing, _root) {
     if (artifact.kind === 'managed-block')
-        return upsertBlock(existing ?? '', artifact.content).content;
+        return upsertBlock(existing ?? '', artifact.content, artifact.path).content;
     return artifact.content;
 }
 function existingText(root, path) {
@@ -39,7 +39,7 @@ function templateHash(artifact) {
 }
 function currentHash(artifact, existing) {
     if (artifact.kind === 'managed-block')
-        return `sha256:${sha256(readBlock(existing) ?? '')}`;
+        return `sha256:${sha256(readBlock(existing, artifact.path) ?? '')}`;
     return `sha256:${sha256(existing)}`;
 }
 function ownedOf(artifact, text) {
@@ -105,7 +105,7 @@ export function reconcile(artifacts, manifest, root, options = {}) {
                 conflicts.push(conflict);
                 continue;
             }
-            if (prior.hash === templateHash(artifact)) {
+            if (prior.hash === templateHash(artifact) && managedContent(artifact, existing, root) === existing) {
                 entries.push({ path: artifact.path, action: 'unchanged' });
                 files.push(prior);
                 continue;

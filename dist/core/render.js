@@ -11,6 +11,13 @@ function lookup(vars, key) {
         return undefined;
     }, vars);
 }
+function isTruthy(value) {
+    if (Array.isArray(value))
+        return value.length > 0;
+    if (typeof value === 'string')
+        return value.length > 0;
+    return Boolean(value);
+}
 function expandBlock(kind, text, vars) {
     const opening = new RegExp(`\\{\\{#${kind}\\s+([\\w.]+)\\}\\}`);
     let result = text;
@@ -48,7 +55,7 @@ function expandBlock(kind, text, vars) {
             throw new MissingVariableError(key);
         let replacement = '';
         if (kind === 'if')
-            replacement = value ? render(body, vars) : '';
+            replacement = isTruthy(value) ? render(body, vars) : '';
         else if (Array.isArray(value))
             replacement = value.map((item) => render(body, { ...vars, this: item })).join('');
         else

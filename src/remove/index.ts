@@ -49,8 +49,8 @@ export async function runRemove(root: string, options: RemoveOptions = {}): Prom
     const text = readFileSync(abs, 'utf8');
 
     if (file.kind === 'managed-block') {
-      if (readBlock(text) === null) continue;
-      const restored = removeBlock(text);
+      if (readBlock(text, file.path) === null) continue;
+      const restored = removeBlock(text, file.path);
       if (restored.trim().length === 0) {
         if (!options.dryRun) unlinkSync(abs);
         result.removed.push(file.path);

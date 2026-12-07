@@ -27,11 +27,7 @@ export async function planArtifacts(profile: ProjectProfile, analysis: AnalysisR
     artifacts.push({ path: evaluation.path, kind: 'file', content: evaluation.content });
   }
 
-  const docs = generateDocs(profile, analysis);
-  const fallback = generateMcpFallback(options.mcp ?? []);
-  for (const doc of docs) {
-    artifacts.push(doc.path === 'docs/agents/setup.md' ? { ...doc, content: `${doc.content}\n${fallback}\n` } : doc);
-  }
+  artifacts.push(...generateDocs(profile, analysis, generateMcpFallback(options.mcp ?? [])));
 
   artifacts.push(generateValidatorScript());
   const clients: ClientId[] = options.clients ?? [profile.clients?.primary ?? 'opencode'];

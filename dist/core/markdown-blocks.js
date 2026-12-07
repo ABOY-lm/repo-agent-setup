@@ -1,10 +1,18 @@
 import { DuplicateBlockError } from "./errors.js";
 export const BLOCK_BEGIN = '<!-- BEGIN:repo-agent-setup -->';
 export const BLOCK_END = '<!-- END:repo-agent-setup -->';
+export const HASH_BLOCK_BEGIN = '# BEGIN:repo-agent-setup';
+export const HASH_BLOCK_END = '# END:repo-agent-setup';
+// `.gitignore` uses `#` for comments, so HTML comment markers would be invalid there.
+export function blockMarkers(path) {
+    if (path && /(^|\/)\.gitignore$/.test(path))
+        return { begin: HASH_BLOCK_BEGIN, end: HASH_BLOCK_END };
+    return { begin: BLOCK_BEGIN, end: BLOCK_END };
+}
 function rawLine(line) {
     return line.endsWith('\r') ? line.slice(0, -1) : line;
 }
-function blockRange(text) {
+function rangeFor(text, markers) {
     const lines = text.split('\n');
     let fence = null;
     const begins = [];
@@ -20,10 +28,9 @@ function blockRange(text) {
             fence = clean.startsWith('```') ? '```' : '~~~';
             return;
         }
-        const value = rawLine(line);
-        if (value === BLOCK_BEGIN)
+        if (clean === markers.begin)
             begins.push(index);
-        if (value === BLOCK_END)
+        if (clean === markers.end)
             ends.push(index);
     });
     if (begins.length > 1 || ends.length > 1)
@@ -34,24 +41,42 @@ function blockRange(text) {
         return null;
     return { start: begins[0], end: ends[0] };
 }
-export function hasBlock(text) {
-    return blockRange(text) !== null;
+// Reads either the marker style for the path or the legacy HTML markers, so an
+// existing setup migrates to the right marker style on its next write.
+function blockRange(text, path) {
+    const preferred = blockMarkers(path);
+    const candidates = [preferred];
+    if (preferred.begin !== BLOCK_BEGIN)
+        candidates.push({ begin: BLOCK_BEGIN, end: BLOCK_END });
+    const found = [];
+    for (const markers of candidates) {
+        const range = rangeFor(text, markers);
+        if (range)
+            found.push(range);
+    }
+    if (found.length > 1)
+        throw new DuplicateBlockError('markdown document');
+    return found[0] ?? null;
 }
-export function readBlock(text) {
-    const range = blockRange(text);
+export function hasBlock(text, path) {
+    return blockRange(text, path) !== null;
+}
+export function readBlock(text, path) {
+    const range = blockRange(text, path);
     if (!range)
         return null;
     return text.split('\n').slice(range.start + 1, range.end).map(rawLine).join('\n');
 }
-function buildLines(body, eol) {
-    const block = [BLOCK_BEGIN, ...body.split(/\r?\n/), BLOCK_END];
+function buildLines(body, eol, path) {
+    const markers = blockMarkers(path);
+    const block = [markers.begin, ...body.split(/\r?\n/), markers.end];
     return block.map((line) => `${line}${eol}`);
 }
-export function upsertBlock(text, body) {
+export function upsertBlock(text, body, path) {
     const eol = text.includes('\r\n') ? '\r\n' : '\n';
     const lines = text.split('\n');
-    const blockLines = buildLines(body, eol);
-    const range = blockRange(text);
+    const blockLines = buildLines(body, eol, path);
+    const range = blockRange(text, path);
     if (range) {
         const before = lines.slice(0, range.start);
         const after = lines.slice(range.end + 1);
@@ -63,8 +88,8 @@ export function upsertBlock(text, body) {
     const rebuilt = `${text}${separator}${eol}${blockLines.join('')}`;
     return { content: rebuilt, changed: rebuilt !== text };
 }
-export function removeBlock(text) {
-    const range = blockRange(text);
+export function removeBlock(text, path) {
+    const range = blockRange(text, path);
     if (!range)
         return text;
     const eol = text.includes('\r\n') ? '\r\n' : '\n';

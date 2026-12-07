@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { analyze } from "../analysis/index.js";
 import { sha256 } from "../core/hash.js";
 import { applyPlan } from "../core/plan.js";
-import { profileFromAnalysis } from "../install/index.js";
+import { profileFromAnalysis, skillsFromArtifacts } from "../install/index.js";
 import { readManifest, writeManifest } from "../manifest/read-write.js";
 import { reconcile } from "../manifest/reconcile.js";
 import { planArtifacts } from "../generate/index.js";
@@ -50,13 +50,15 @@ export async function runUpdate(root, options = {}) {
             writes.push({ kind: 'remove', path: file.path });
     }
     await applyPlan(root, writes, { dryRun: options.dryRun });
+    const plannedSkills = skillsFromArtifacts(artifacts);
+    const keptSkills = manifest.skills.filter((skill) => !retired.some((path) => path.startsWith(`${skill.path}/`)) && !plannedSkills.some((entry) => entry.path === skill.path));
     if (!options.dryRun && writes.length > 0) {
         await writeManifest(root, {
             ...manifest,
             generatedAt: new Date().toISOString(),
             setupVersion: VERSION,
             files: result.files.filter((file) => !retired.includes(file.path)),
-            skills: manifest.skills.filter((skill) => !retired.some((path) => path.startsWith(`${skill.path}/`))),
+            skills: [...plannedSkills, ...keptSkills],
         });
     }
     return {

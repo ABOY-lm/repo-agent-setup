@@ -2,17 +2,30 @@ import { DuplicateBlockError } from './errors.ts';
 
 export const BLOCK_BEGIN = '<!-- BEGIN:repo-agent-setup -->';
 export const BLOCK_END = '<!-- END:repo-agent-setup -->';
+export const HASH_BLOCK_BEGIN = '# BEGIN:repo-agent-setup';
+export const HASH_BLOCK_END = '# END:repo-agent-setup';
+
+export interface BlockMarkers {
+  begin: string;
+  end: string;
+}
 
 interface BlockRange {
   start: number;
   end: number;
 }
 
+// `.gitignore` uses `#` for comments, so HTML comment markers would be invalid there.
+export function blockMarkers(path?: string): BlockMarkers {
+  if (path && /(^|\/)\.gitignore$/.test(path)) return { begin: HASH_BLOCK_BEGIN, end: HASH_BLOCK_END };
+  return { begin: BLOCK_BEGIN, end: BLOCK_END };
+}
+
 function rawLine(line: string): string {
   return line.endsWith('\r') ? line.slice(0, -1) : line;
 }
 
-function blockRange(text: string): BlockRange | null {
+function rangeFor(text: string, markers: BlockMarkers): BlockRange | null {
   const lines = text.split('\n');
   let fence: string | null = null;
   const begins: number[] = [];
@@ -28,9 +41,8 @@ function blockRange(text: string): BlockRange | null {
       fence = clean.startsWith('```') ? '```' : '~~~';
       return;
     }
-    const value = rawLine(line);
-    if (value === BLOCK_BEGIN) begins.push(index);
-    if (value === BLOCK_END) ends.push(index);
+    if (clean === markers.begin) begins.push(index);
+    if (clean === markers.end) ends.push(index);
   });
 
   if (begins.length > 1 || ends.length > 1) throw new DuplicateBlockError('markdown document');
@@ -39,27 +51,43 @@ function blockRange(text: string): BlockRange | null {
   return { start: begins[0] as number, end: ends[0] as number };
 }
 
-export function hasBlock(text: string): boolean {
-  return blockRange(text) !== null;
+// Reads either the marker style for the path or the legacy HTML markers, so an
+// existing setup migrates to the right marker style on its next write.
+function blockRange(text: string, path?: string): BlockRange | null {
+  const preferred = blockMarkers(path);
+  const candidates = [preferred];
+  if (preferred.begin !== BLOCK_BEGIN) candidates.push({ begin: BLOCK_BEGIN, end: BLOCK_END });
+  const found: BlockRange[] = [];
+  for (const markers of candidates) {
+    const range = rangeFor(text, markers);
+    if (range) found.push(range);
+  }
+  if (found.length > 1) throw new DuplicateBlockError('markdown document');
+  return found[0] ?? null;
 }
 
-export function readBlock(text: string): string | null {
-  const range = blockRange(text);
+export function hasBlock(text: string, path?: string): boolean {
+  return blockRange(text, path) !== null;
+}
+
+export function readBlock(text: string, path?: string): string | null {
+  const range = blockRange(text, path);
   if (!range) return null;
   return text.split('\n').slice(range.start + 1, range.end).map(rawLine).join('\n');
 }
 
-function buildLines(body: string, eol: string): string[] {
-  const block = [BLOCK_BEGIN, ...body.split(/\r?\n/), BLOCK_END];
+function buildLines(body: string, eol: string, path?: string): string[] {
+  const markers = blockMarkers(path);
+  const block = [markers.begin, ...body.split(/\r?\n/), markers.end];
   return block.map((line) => `${line}${eol}`);
 }
 
-export function upsertBlock(text: string, body: string): { content: string; changed: boolean } {
+export function upsertBlock(text: string, body: string, path?: string): { content: string; changed: boolean } {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split('\n');
-  const blockLines = buildLines(body, eol);
+  const blockLines = buildLines(body, eol, path);
 
-  const range = blockRange(text);
+  const range = blockRange(text, path);
   if (range) {
     const before = lines.slice(0, range.start);
     const after = lines.slice(range.end + 1);
@@ -73,8 +101,8 @@ export function upsertBlock(text: string, body: string): { content: string; chan
   return { content: rebuilt, changed: rebuilt !== text };
 }
 
-export function removeBlock(text: string): string {
-  const range = blockRange(text);
+export function removeBlock(text: string, path?: string): string {
+  const range = blockRange(text, path);
   if (!range) return text;
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split('\n').map(rawLine);

@@ -25,7 +25,7 @@ export interface ReconcileResult {
 }
 
 function managedContent(artifact: Artifact, existing: string | null, _root: string): string {
-  if (artifact.kind === 'managed-block') return upsertBlock(existing ?? '', artifact.content).content;
+  if (artifact.kind === 'managed-block') return upsertBlock(existing ?? '', artifact.content, artifact.path).content;
   return artifact.content;
 }
 
@@ -51,7 +51,7 @@ function templateHash(artifact: Artifact): string {
 }
 
 function currentHash(artifact: Artifact, existing: string): string {
-  if (artifact.kind === 'managed-block') return `sha256:${sha256(readBlock(existing) ?? '')}`;
+  if (artifact.kind === 'managed-block') return `sha256:${sha256(readBlock(existing, artifact.path) ?? '')}`;
   return `sha256:${sha256(existing)}`;
 }
 
@@ -126,7 +126,7 @@ export function reconcile(
         conflicts.push(conflict);
         continue;
       }
-      if (prior.hash === templateHash(artifact)) {
+      if (prior.hash === templateHash(artifact) && managedContent(artifact, existing, root) === existing) {
         entries.push({ path: artifact.path, action: 'unchanged' });
         files.push(prior);
         continue;

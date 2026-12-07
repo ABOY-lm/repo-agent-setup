@@ -4,7 +4,7 @@ export function generateOpencodeAdapter(ctx) {
     const config = [
         '{',
         '  "$schema": "https://opencode.ai/config.json",',
-        '  "instructions": ["AGENTS.md"],',
+        '  "instructions": ["AGENTS.md"]',
         '}',
     ].join('\n');
     const artifacts = [

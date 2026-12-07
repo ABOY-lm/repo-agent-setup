@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { analyze } from '../analysis/index.ts';
 import { sha256 } from '../core/hash.ts';
 import { applyPlan, type WriteOp } from '../core/plan.ts';
-import { profileFromAnalysis, type InstallResult } from '../install/index.ts';
+import { profileFromAnalysis, skillsFromArtifacts, type InstallResult } from '../install/index.ts';
 import { readManifest, writeManifest } from '../manifest/read-write.ts';
 import { reconcile } from '../manifest/reconcile.ts';
 import { planArtifacts } from '../generate/index.ts';
@@ -64,13 +64,17 @@ export async function runUpdate(root: string, options: UpdateOptions = {}): Prom
 
   await applyPlan(root, writes, { dryRun: options.dryRun });
 
+  const plannedSkills = skillsFromArtifacts(artifacts);
+  const keptSkills = manifest.skills.filter((skill) =>
+    !retired.some((path) => path.startsWith(`${skill.path}/`)) && !plannedSkills.some((entry) => entry.path === skill.path));
+
   if (!options.dryRun && writes.length > 0) {
     await writeManifest(root, {
       ...manifest,
       generatedAt: new Date().toISOString(),
       setupVersion: VERSION,
       files: result.files.filter((file) => !retired.includes(file.path)),
-      skills: manifest.skills.filter((skill) => !retired.some((path) => path.startsWith(`${skill.path}/`))),
+      skills: [...plannedSkills, ...keptSkills],
     });
   }
 

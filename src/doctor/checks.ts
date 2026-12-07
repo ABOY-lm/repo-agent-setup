@@ -53,7 +53,7 @@ export function checkRequiredFiles(root: string, manifest: Manifest | null): Dia
     if (!existsSync(join(root, path))) out.push(error('required-file-missing', `missing required file ${path}`, path));
   }
   const agents = read(root, 'AGENTS.md');
-  if (agents && !readBlock(agents)) out.push(error('agents-block-missing', 'AGENTS.md has no managed block', 'AGENTS.md'));
+  if (agents && !readBlock(agents, 'AGENTS.md')) out.push(error('agents-block-missing', 'AGENTS.md has no managed block', 'AGENTS.md'));
   if ((manifest?.skills.length ?? 0) < 2) out.push(error('skills-missing', 'fewer than two managed skills'));
   return out;
 }

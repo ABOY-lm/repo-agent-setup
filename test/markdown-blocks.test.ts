@@ -31,3 +31,25 @@ test('two real blocks are an error', () => {
   const two = `${one}\n${upsertBlock('# B\n', 'y').content}`;
   assert.throws(() => readBlock(two), /multiple managed blocks/i);
 });
+
+test('.gitignore takes hash markers and migrates an html block in place', () => {
+  const legacy = upsertBlock('node_modules/\ndist/\n', '.agent-setup/*').content;
+  assert.match(legacy, /^<!-- BEGIN:repo-agent-setup -->$/m);
+  const migrated = upsertBlock(legacy, '.agent-setup/*', '.gitignore').content;
+  assert.match(migrated, /^# BEGIN:repo-agent-setup$/m);
+  assert.match(migrated, /^# END:repo-agent-setup$/m);
+  assert.doesNotMatch(migrated, /<!--/);
+  assert.equal(migrated.match(/BEGIN:repo-agent-setup/g)?.length, 1);
+  assert.equal(readBlock(migrated, '.gitignore'), '.agent-setup/*');
+  assert.equal(upsertBlock(migrated, '.agent-setup/*', '.gitignore').content, migrated);
+  assert.equal(removeBlock(migrated, '.gitignore').trim(), 'node_modules/\ndist/');
+});
+
+test('.gitignore uses hash markers and migrates legacy HTML markers', () => {
+  const legacy = 'node_modules/\n<!-- BEGIN:repo-agent-setup -->\n.agent-setup/*\n<!-- END:repo-agent-setup -->\n';
+  const migrated = upsertBlock(legacy, '.agent-setup/*', '.gitignore').content;
+  assert.ok(migrated.startsWith('node_modules/'));
+  assert.match(migrated, /^# BEGIN:repo-agent-setup$/m);
+  assert.equal(readBlock(migrated, '.gitignore'), '.agent-setup/*');
+  assert.equal(upsertBlock(migrated, '.agent-setup/*', '.gitignore').content, migrated);
+});

@@ -24,6 +24,12 @@ export function enabledMcp(profile, specs, allowed) {
     const chosen = new Set((profile.agents?.mcp ?? []).filter((entry) => entry.enabled).map((entry) => entry.name));
     return candidates.filter((entry) => chosen.has(entry.name));
 }
+export function skillsFromArtifacts(artifacts, adopted = []) {
+    const adoptedDirs = new Set(adopted);
+    return artifacts
+        .filter((artifact) => artifact.path.endsWith('/SKILL.md') && ![...adoptedDirs].some((dir) => artifact.path.startsWith(`${dir}/`)))
+        .map((artifact) => ({ id: artifact.skillId, path: artifact.path.replace(/\/SKILL\.md$/, ''), source: artifact.source ?? 'generated' }));
+}
 export function profileFromAnalysis(analysis, options) {
     const profilePath = join(analysis.root, '.agent-setup/project-profile.yaml');
     const profile = existsSync(profilePath)
@@ -134,9 +140,7 @@ export async function runInstall(root, options) {
     });
     await applyPlan(root, writes, { dryRun: options.dryRun });
     const adopted = new Set(result.entries.filter((entry) => entry.action === 'adopt').map((entry) => entry.path));
-    const skills = artifacts
-        .filter((artifact) => artifact.path.endsWith('/SKILL.md') && ![...adopted].some((dir) => artifact.path.startsWith(`${dir}/`)))
-        .map((artifact) => ({ id: artifact.skillId, path: artifact.path.replace(/\/SKILL\.md$/, ''), source: artifact.source ?? 'generated' }));
+    const skills = skillsFromArtifacts(artifacts, adopted);
     const boundaryHashes = {};
     for (const file of ['package.json', 'tsconfig.json', 'pnpm-lock.yaml']) {
         const hash = await hashFile(join(root, file));
