@@ -71,5 +71,9 @@ Run `npm test`, read the output, then run `repo-agent-setup doctor .`. Follow th
 - `handoff` — carry intent and decisions to a fresh session
 - `superpowers-flow` — local brainstorm → plan → TDD → review
 
+## Github specific
+
+Please only commit using the Github username of the configured gh cli or other configured account on the machine. If there isn't one configured ask the user which name.
+
 
 <!-- END:repo-agent-setup -->
